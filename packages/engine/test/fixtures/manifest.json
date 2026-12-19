@@ -1,0 +1,70 @@
+{
+  "$comment": "Synthetic plans built to exercise each rule. Replace or extend with real, redacted plans from the sample corpus; each entry's note states what is known to be wrong and becomes the test's expected findings.",
+  "plans": [
+    {
+      "file": "01-healthy-covering-seek.sqlplan",
+      "note": "Healthy: covering index seek with accurate estimates.",
+      "actual": true,
+      "expect": []
+    },
+    {
+      "file": "02-healthy-parallel-hash.sqlplan",
+      "note": "Healthy: parallel hash join and aggregate, accurate estimates, even threads, right-sized grant.",
+      "actual": true,
+      "expect": []
+    },
+    {
+      "file": "03-implicit-conversion.sqlplan",
+      "note": "varchar NDC compared with an nvarchar parameter: CONVERT_IMPLICIT forces an index scan reading 2.4M rows for 12.",
+      "actual": true,
+      "expect": ["implicit-conversion", "scan-residual-predicate"],
+      "topRule": "implicit-conversion"
+    },
+    {
+      "file": "04-sort-spill-stale-stats.sqlplan",
+      "note": "Statistics stale after 1.9M modifications: seek estimated 1,800 rows, got 412,000; the sort spilled at level 2.",
+      "actual": true,
+      "expect": ["spill-to-tempdb", "row-estimate-skew", "missing-or-stale-statistics"]
+    },
+    {
+      "file": "05-key-lookup-volume.sqlplan",
+      "note": "Date-range seek on a narrow index needs 52,340 key lookups; the optimizer also requests a covering index.",
+      "actual": true,
+      "expect": ["key-lookup-at-volume", "missing-index-request"],
+      "topRule": "key-lookup-at-volume"
+    },
+    {
+      "file": "06-parameter-sniffing.sqlplan",
+      "note": "Plan compiled for State='VT' (25 members) runs for 'CA' (48,000): nested loops seeks 48,000 times.",
+      "actual": true,
+      "expect": ["row-estimate-skew", "parameter-sniffing", "nested-loops-large-input"]
+    },
+    {
+      "file": "07-eager-spool-scalar-udf-estimated.sqlplan",
+      "note": "Estimated plan: correlated COUNT builds an eager index spool over Claims; a scalar UDF forces a serial plan.",
+      "actual": false,
+      "expect": ["eager-index-spool", "scalar-udf", "nested-loops-large-input", "missing-index-request"]
+    },
+    {
+      "file": "08-cartesian-timeout-estimated.sqlplan",
+      "note": "Estimated plan: comma join without a join predicate, optimizer timeout, no statistics on Pharmacies.State, Members stats sampled at 0.4%.",
+      "actual": false,
+      "expect": ["no-join-predicate", "optimizer-timeout", "missing-or-stale-statistics", "nested-loops-large-input"],
+      "topRule": "no-join-predicate"
+    },
+    {
+      "file": "09-excessive-grant-thread-skew.sqlplan",
+      "note": "Aggregate over-estimated 22x: 2.4 GB grant with 60 MB used; hash repartitioning on PharmacyId sends 93% of rows to one thread.",
+      "actual": true,
+      "expect": ["memory-grant-misfit", "row-estimate-skew", "parallel-thread-skew"]
+    },
+    {
+      "file": "10-multi-statement-batch.sqlplan",
+      "note": "Healthy batch: DECLARE without a plan, a seek, and an UPDATE inside IF.",
+      "actual": true,
+      "expect": [],
+      "statements": 4,
+      "statementsWithPlan": 2
+    }
+  ]
+}

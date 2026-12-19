@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ShowPlanXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Version="1.564" Build="16.0.4165.4" xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan">
+<BatchSequence>
+<Batch>
+<Statements>
+<StmtSimple StatementCompId="2" StatementEstRows="980" StatementId="1" StatementOptmLevel="FULL" CardinalityEstimationModelVersion="160" StatementSubTreeCost="9.87" StatementText="SELECT c.ClaimId, c.MemberId, c.FillDate&#13;&#10;FROM dbo.Claims AS c&#13;&#10;WHERE c.NDC = @ndc;  -- called from the app with an nvarchar parameter" StatementType="SELECT" QueryHash="0x8E1C2D3A4B5C6D7E" QueryPlanHash="0x1A2B3C4D5E6F7081" RetrievedFromCache="true" SecurityPolicyApplied="false">
+<StatementSetOptions ANSI_NULLS="true" ANSI_PADDING="true" ANSI_WARNINGS="true" ARITHABORT="true" CONCAT_NULL_YIELDS_NULL="true" NUMERIC_ROUNDABORT="false" QUOTED_IDENTIFIER="true" />
+<QueryPlan DegreeOfParallelism="1" CachedPlanSize="40" CompileTime="3" CompileCPU="3" CompileMemory="312">
+<Warnings>
+<PlanAffectingConvert ConvertIssue="Cardinality Estimate" Expression="CONVERT_IMPLICIT(nvarchar(11),[c].[NDC],0)" />
+<PlanAffectingConvert ConvertIssue="Seek Plan" Expression="CONVERT_IMPLICIT(nvarchar(11),[c].[NDC],0)=[@ndc]" />
+</Warnings>
+<OptimizerHardwareDependentProperties EstimatedAvailableMemoryGrant="419430" EstimatedPagesCached="104857" EstimatedAvailableDegreeOfParallelism="4" MaxCompileMemory="3326952" />
+<OptimizerStatsUsage>
+<StatisticsInfo Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Statistics="[IX_Claims_NDC]" ModificationCount="3100" SamplingPercent="100" LastUpdate="2026-12-14T02:10:33.41" />
+</OptimizerStatsUsage>
+<WaitStats>
+<Wait WaitType="SOS_SCHEDULER_YIELD" WaitTimeMs="12" WaitCount="460" />
+</WaitStats>
+<QueryTimeStats CpuTime="1836" ElapsedTime="1841" />
+<RelOp AvgRowSize="15" EstimateCPU="2.64" EstimateIO="7.2" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="980" EstimatedRowsRead="2400000" LogicalOp="Index Scan" NodeId="0" Parallel="0" PhysicalOp="Index Scan" EstimatedTotalSubtreeCost="9.87" TableCardinality="2400000">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[ClaimId]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[MemberId]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[FillDate]" />
+</OutputList>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="12" ActualRowsRead="2400000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="1840" ActualCPUms="1835" ActualScans="1" ActualLogicalReads="9622" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+</RunTimeInformation>
+<IndexScan Ordered="0" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+<DefinedValues>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[ClaimId]" />
+</DefinedValue>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[MemberId]" />
+</DefinedValue>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[FillDate]" />
+</DefinedValue>
+</DefinedValues>
+<Object Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Index="[IX_Claims_NDC]" Alias="[c]" IndexKind="NonClustered" Storage="RowStore" />
+<Predicate>
+<ScalarOperator ScalarString="CONVERT_IMPLICIT(nvarchar(11),[PharmacyDW].[dbo].[Claims].[NDC] as [c].[NDC],0)=[@ndc]">
+<Compare CompareOp="EQ">
+<ScalarOperator ScalarString="CONVERT_IMPLICIT(nvarchar(11),[PharmacyDW].[dbo].[Claims].[NDC] as [c].[NDC],0)">
+<Convert DataType="nvarchar" Length="22" Style="0" Implicit="1">
+<ScalarOperator ScalarString="[PharmacyDW].[dbo].[Claims].[NDC] as [c].[NDC]">
+<Identifier>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[NDC]" />
+</Identifier>
+</ScalarOperator>
+</Convert>
+</ScalarOperator>
+<ScalarOperator ScalarString="[@ndc]">
+<Identifier>
+<ColumnReference Column="@ndc" />
+</Identifier>
+</ScalarOperator>
+</Compare>
+</ScalarOperator>
+</Predicate>
+</IndexScan>
+</RelOp>
+<ParameterList>
+<ColumnReference Column="@ndc" ParameterDataType="nvarchar(11)" ParameterCompiledValue="N'00093715001'" ParameterRuntimeValue="N'00093715001'" />
+</ParameterList>
+</QueryPlan>
+</StmtSimple>
+</Statements>
+</Batch>
+</BatchSequence>
+</ShowPlanXML>

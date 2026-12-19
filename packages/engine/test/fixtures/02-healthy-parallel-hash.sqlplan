@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ShowPlanXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Version="1.564" Build="16.0.4165.4" xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan">
+<BatchSequence>
+<Batch>
+<Statements>
+<StmtSimple StatementCompId="2" StatementEstRows="50" StatementId="1" StatementOptmLevel="FULL" CardinalityEstimationModelVersion="160" StatementSubTreeCost="7.41" StatementText="SELECT p.State, COUNT(*) AS Fills, SUM(c.PaidAmount) AS Paid&#13;&#10;FROM dbo.Claims AS c&#13;&#10;JOIN dbo.Pharmacies AS p ON p.PharmacyId = c.PharmacyId&#13;&#10;WHERE c.FillDate &gt;= '2026-01-01'&#13;&#10;GROUP BY p.State;" StatementType="SELECT" QueryHash="0x8E1C2D3A4B5C6D7E" QueryPlanHash="0x1A2B3C4D5E6F7081" RetrievedFromCache="true" SecurityPolicyApplied="false">
+<StatementSetOptions ANSI_NULLS="true" ANSI_PADDING="true" ANSI_WARNINGS="true" ARITHABORT="true" CONCAT_NULL_YIELDS_NULL="true" NUMERIC_ROUNDABORT="false" QUOTED_IDENTIFIER="true" />
+<QueryPlan DegreeOfParallelism="4" CachedPlanSize="40" CompileTime="3" CompileCPU="3" CompileMemory="312" MemoryGrant="40960">
+<MemoryGrantInfo SerialRequiredMemory="2048" SerialDesiredMemory="36000" RequiredMemory="10240" DesiredMemory="44000" RequestedMemory="40960" GrantWaitTime="0" GrantedMemory="40960" MaxUsedMemory="31200" MaxQueryMemory="4194304" />
+<OptimizerHardwareDependentProperties EstimatedAvailableMemoryGrant="419430" EstimatedPagesCached="104857" EstimatedAvailableDegreeOfParallelism="4" MaxCompileMemory="3326952" />
+<OptimizerStatsUsage>
+<StatisticsInfo Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Statistics="[IX_Claims_FillDate_Cover]" ModificationCount="5000" SamplingPercent="100" LastUpdate="2026-12-14T02:10:33.41" />
+<StatisticsInfo Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Statistics="[PK_Pharmacies]" ModificationCount="12" SamplingPercent="100" LastUpdate="2026-12-14T02:10:33.41" />
+</OptimizerStatsUsage>
+<WaitStats>
+<Wait WaitType="CXPACKET" WaitTimeMs="1310" WaitCount="40" />
+<Wait WaitType="SOS_SCHEDULER_YIELD" WaitTimeMs="22" WaitCount="90" />
+</WaitStats>
+<QueryTimeStats CpuTime="1045" ElapsedTime="514" />
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="50" LogicalOp="Gather Streams" NodeId="0" Parallel="0" PhysicalOp="Parallelism" EstimatedTotalSubtreeCost="7.41">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[State]" />
+<ColumnReference Column="Expr1004" />
+<ColumnReference Column="Expr1005" />
+</OutputList>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="50" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="512" ActualCPUms="2" />
+</RunTimeInformation>
+<Parallelism>
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="50" LogicalOp="Aggregate" NodeId="1" Parallel="1" PhysicalOp="Hash Match" EstimatedTotalSubtreeCost="7.4">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[State]" />
+<ColumnReference Column="Expr1004" />
+<ColumnReference Column="Expr1005" />
+</OutputList>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="0" Batches="0" ActualEndOfScans="0" ActualExecutions="0" ActualExecutionMode="Row" />
+<RunTimeCountersPerThread Thread="1" ActualRows="50" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="505" ActualCPUms="470" />
+<RunTimeCountersPerThread Thread="2" ActualRows="50" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="505" ActualCPUms="470" />
+<RunTimeCountersPerThread Thread="3" ActualRows="50" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="505" ActualCPUms="470" />
+<RunTimeCountersPerThread Thread="4" ActualRows="50" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="505" ActualCPUms="470" />
+</RunTimeInformation>
+<Hash>
+<DefinedValues>
+<DefinedValue>
+<ColumnReference Column="Expr1004" />
+</DefinedValue>
+</DefinedValues>
+<HashKeysBuild>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[State]" />
+</HashKeysBuild>
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="1200000" LogicalOp="Inner Join" NodeId="2" Parallel="1" PhysicalOp="Hash Match" EstimatedTotalSubtreeCost="6.8">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[State]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PaidAmount]" />
+</OutputList>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="0" Batches="0" ActualEndOfScans="0" ActualExecutions="0" ActualExecutionMode="Row" />
+<RunTimeCountersPerThread Thread="1" ActualRows="287500" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="420" ActualCPUms="400" />
+<RunTimeCountersPerThread Thread="2" ActualRows="287500" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="420" ActualCPUms="400" />
+<RunTimeCountersPerThread Thread="3" ActualRows="287500" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="420" ActualCPUms="400" />
+<RunTimeCountersPerThread Thread="4" ActualRows="287500" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="420" ActualCPUms="400" />
+</RunTimeInformation>
+<Hash>
+<DefinedValues />
+<HashKeysBuild>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[PharmacyId]" />
+</HashKeysBuild>
+<HashKeysProbe>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PharmacyId]" />
+</HashKeysProbe>
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="5000" EstimatedRowsRead="5000" LogicalOp="Clustered Index Scan" NodeId="3" Parallel="1" PhysicalOp="Clustered Index Scan" EstimatedTotalSubtreeCost="0.0412" TableCardinality="5000">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[PharmacyId]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[State]" />
+</OutputList>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="0" Batches="0" ActualEndOfScans="0" ActualExecutions="0" ActualExecutionMode="Row" />
+<RunTimeCountersPerThread Thread="1" ActualRows="1250" ActualRowsRead="1250" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="2" ActualCPUms="2" ActualScans="1" ActualLogicalReads="12" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="2" ActualRows="1250" ActualRowsRead="1250" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="2" ActualCPUms="2" ActualScans="1" ActualLogicalReads="12" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="3" ActualRows="1250" ActualRowsRead="1250" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="2" ActualCPUms="2" ActualScans="1" ActualLogicalReads="12" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="4" ActualRows="1250" ActualRowsRead="1250" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="2" ActualCPUms="2" ActualScans="1" ActualLogicalReads="12" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+</RunTimeInformation>
+<IndexScan Ordered="0" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+<DefinedValues>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[PharmacyId]" />
+</DefinedValue>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[State]" />
+</DefinedValue>
+</DefinedValues>
+<Object Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Index="[PK_Pharmacies]" Alias="[p]" IndexKind="Clustered" Storage="RowStore" />
+</IndexScan>
+</RelOp>
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="1200000" EstimatedRowsRead="1200000" LogicalOp="Index Seek" NodeId="4" Parallel="1" PhysicalOp="Index Seek" EstimatedTotalSubtreeCost="3.92" TableCardinality="2400000">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PharmacyId]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PaidAmount]" />
+</OutputList>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="0" Batches="0" ActualEndOfScans="0" ActualExecutions="0" ActualExecutionMode="Row" />
+<RunTimeCountersPerThread Thread="1" ActualRows="287500" ActualRowsRead="287500" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="180" ActualCPUms="170" ActualScans="1" ActualLogicalReads="1900" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="2" ActualRows="287500" ActualRowsRead="287500" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="180" ActualCPUms="170" ActualScans="1" ActualLogicalReads="1900" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="3" ActualRows="287500" ActualRowsRead="287500" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="180" ActualCPUms="170" ActualScans="1" ActualLogicalReads="1900" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="4" ActualRows="287500" ActualRowsRead="287500" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="180" ActualCPUms="170" ActualScans="1" ActualLogicalReads="1900" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+</RunTimeInformation>
+<IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+<DefinedValues>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PharmacyId]" />
+</DefinedValue>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PaidAmount]" />
+</DefinedValue>
+</DefinedValues>
+<Object Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Index="[IX_Claims_FillDate_Cover]" Alias="[c]" IndexKind="NonClustered" Storage="RowStore" />
+<SeekPredicates>
+<SeekPredicateNew>
+<SeekKeys>
+<StartRange ScanType="GE">
+<RangeColumns>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[FillDate]" />
+</RangeColumns>
+<RangeExpressions>
+<ScalarOperator ScalarString="'2026-01-01'">
+<Const ConstValue="'2026-01-01'" />
+</ScalarOperator>
+</RangeExpressions>
+</StartRange>
+</SeekKeys>
+</SeekPredicateNew>
+</SeekPredicates>
+</IndexScan>
+</RelOp>
+</Hash>
+</RelOp>
+</Hash>
+</RelOp>
+</Parallelism>
+</RelOp>
+</QueryPlan>
+</StmtSimple>
+</Statements>
+</Batch>
+</BatchSequence>
+</ShowPlanXML>

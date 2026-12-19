@@ -1,0 +1,22 @@
+{
+  "name": "execution-plan-analyzer",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Browser-based SQL Server execution plan analyzer: ranked findings, evidence and fixes. Plans never leave the browser.",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @epa/web",
+    "build": "npm run build -w @epa/web",
+    "preview": "npm run preview -w @epa/web",
+    "test": "npm run test -w @epa/engine",
+    "typecheck": "npm run typecheck -w @epa/engine && npm run typecheck -w @epa/web",
+    "redact": "npm run redact -w @epa/engine --"
+  }
+}

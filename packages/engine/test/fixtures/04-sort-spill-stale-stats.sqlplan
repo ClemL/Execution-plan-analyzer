@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ShowPlanXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Version="1.564" Build="16.0.4165.4" xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan">
+<BatchSequence>
+<Batch>
+<Statements>
+<StmtSimple StatementCompId="2" StatementEstRows="1800" StatementId="1" StatementOptmLevel="FULL" CardinalityEstimationModelVersion="160" StatementSubTreeCost="0.2115" StatementText="SELECT c.MemberId, c.FillDate, c.NDC, c.PaidAmount&#13;&#10;FROM dbo.Claims AS c&#13;&#10;WHERE c.PharmacyId = @PharmacyId&#13;&#10;ORDER BY c.FillDate DESC;" StatementType="SELECT" QueryHash="0x8E1C2D3A4B5C6D7E" QueryPlanHash="0x1A2B3C4D5E6F7081" RetrievedFromCache="true" SecurityPolicyApplied="false">
+<StatementSetOptions ANSI_NULLS="true" ANSI_PADDING="true" ANSI_WARNINGS="true" ARITHABORT="true" CONCAT_NULL_YIELDS_NULL="true" NUMERIC_ROUNDABORT="false" QUOTED_IDENTIFIER="true" />
+<QueryPlan DegreeOfParallelism="1" CachedPlanSize="40" CompileTime="3" CompileCPU="3" CompileMemory="312" MemoryGrant="1024">
+<MemoryGrantInfo SerialRequiredMemory="512" SerialDesiredMemory="880" RequiredMemory="512" DesiredMemory="880" RequestedMemory="1024" GrantWaitTime="0" GrantedMemory="1024" MaxUsedMemory="1024" MaxQueryMemory="4194304" />
+<OptimizerHardwareDependentProperties EstimatedAvailableMemoryGrant="419430" EstimatedPagesCached="104857" EstimatedAvailableDegreeOfParallelism="4" MaxCompileMemory="3326952" />
+<OptimizerStatsUsage>
+<StatisticsInfo Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Statistics="[IX_Claims_PharmacyId_Cover]" ModificationCount="1900000" SamplingPercent="100" LastUpdate="2026-06-02T03:00:12.11" />
+</OptimizerStatsUsage>
+<WaitStats>
+<Wait WaitType="IO_COMPLETION" WaitTimeMs="1480" WaitCount="2280" />
+<Wait WaitType="SOS_SCHEDULER_YIELD" WaitTimeMs="41" WaitCount="300" />
+</WaitStats>
+<QueryTimeStats CpuTime="1690" ElapsedTime="3330" />
+<RelOp AvgRowSize="38" EstimateCPU="0.108" EstimateIO="0.0112" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="1800" LogicalOp="Sort" NodeId="0" Parallel="0" PhysicalOp="Sort" EstimatedTotalSubtreeCost="0.2115">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[MemberId]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[FillDate]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[NDC]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PaidAmount]" />
+</OutputList>
+<Warnings>
+<SpillToTempDb SpillLevel="2" SpilledThreadCount="1" />
+<SortSpillDetails GrantedMemoryKb="1024" UsedMemoryKb="1024" WritesToTempDb="18240" ReadsFromTempDb="18240" />
+</Warnings>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="412000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="3120" ActualCPUms="1480" />
+</RunTimeInformation>
+<Sort Distinct="0">
+<OrderBy>
+<OrderByColumn Ascending="0">
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[FillDate]" />
+</OrderByColumn>
+</OrderBy>
+<RelOp AvgRowSize="38" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="1800" EstimatedRowsRead="1800" LogicalOp="Index Seek" NodeId="1" Parallel="0" PhysicalOp="Index Seek" EstimatedTotalSubtreeCost="0.0921" TableCardinality="2400000">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[MemberId]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[FillDate]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[NDC]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PaidAmount]" />
+</OutputList>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="412000" ActualRowsRead="412000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="210" ActualCPUms="205" ActualScans="1" ActualLogicalReads="2890" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+</RunTimeInformation>
+<IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+<DefinedValues>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[MemberId]" />
+</DefinedValue>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[FillDate]" />
+</DefinedValue>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[NDC]" />
+</DefinedValue>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PaidAmount]" />
+</DefinedValue>
+</DefinedValues>
+<Object Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Index="[IX_Claims_PharmacyId_Cover]" Alias="[c]" IndexKind="NonClustered" Storage="RowStore" />
+<SeekPredicates>
+<SeekPredicateNew>
+<SeekKeys>
+<Prefix ScanType="EQ">
+<RangeColumns>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PharmacyId]" />
+</RangeColumns>
+<RangeExpressions>
+<ScalarOperator ScalarString="[@PharmacyId]">
+<Identifier>
+<ColumnReference Column="@PharmacyId" />
+</Identifier>
+</ScalarOperator>
+</RangeExpressions>
+</Prefix>
+</SeekKeys>
+</SeekPredicateNew>
+</SeekPredicates>
+</IndexScan>
+</RelOp>
+</Sort>
+</RelOp>
+<ParameterList>
+<ColumnReference Column="@PharmacyId" ParameterDataType="int" ParameterCompiledValue="(1207)" ParameterRuntimeValue="(1207)" />
+</ParameterList>
+</QueryPlan>
+</StmtSimple>
+</Statements>
+</Batch>
+</BatchSequence>
+</ShowPlanXML>

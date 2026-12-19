@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ShowPlanXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Version="1.564" Build="16.0.4165.4" xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan">
+<BatchSequence>
+<Batch>
+<Statements>
+<StmtSimple StatementCompId="2" StatementEstRows="3100000" StatementId="1" StatementOptmLevel="FULL" StatementOptmEarlyAbortReason="TimeOut" CardinalityEstimationModelVersion="160" StatementSubTreeCost="21.4" StatementText="SELECT m.MemberId, p.PharmacyId&#13;&#10;FROM dbo.Members AS m, dbo.Pharmacies AS p&#13;&#10;WHERE m.State = @State AND p.State = @State;" StatementType="SELECT" QueryHash="0x8E1C2D3A4B5C6D7E" QueryPlanHash="0x1A2B3C4D5E6F7081" RetrievedFromCache="true" SecurityPolicyApplied="false">
+<StatementSetOptions ANSI_NULLS="true" ANSI_PADDING="true" ANSI_WARNINGS="true" ARITHABORT="true" CONCAT_NULL_YIELDS_NULL="true" NUMERIC_ROUNDABORT="false" QUOTED_IDENTIFIER="true" />
+<QueryPlan DegreeOfParallelism="1" CachedPlanSize="40" CompileTime="3" CompileCPU="3" CompileMemory="312">
+<Warnings>
+<ColumnsWithNoStatistics>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[State]" />
+</ColumnsWithNoStatistics>
+</Warnings>
+<OptimizerHardwareDependentProperties EstimatedAvailableMemoryGrant="419430" EstimatedPagesCached="104857" EstimatedAvailableDegreeOfParallelism="4" MaxCompileMemory="3326952" />
+<OptimizerStatsUsage>
+<StatisticsInfo Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Statistics="[PK_Members]" ModificationCount="200" SamplingPercent="0.4" LastUpdate="2026-12-01T01:00:00.00" />
+</OptimizerStatsUsage>
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="3100000" LogicalOp="Inner Join" NodeId="0" Parallel="0" PhysicalOp="Nested Loops" EstimatedTotalSubtreeCost="21.4">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Alias="[m]" Column="[MemberId]" />
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[PharmacyId]" />
+</OutputList>
+<Warnings NoJoinPredicate="true" />
+<NestedLoops Optimized="0">
+<RelOp AvgRowSize="15" EstimateCPU="0.88" EstimateIO="4.2" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="62000" EstimatedRowsRead="800000" LogicalOp="Clustered Index Scan" NodeId="1" Parallel="0" PhysicalOp="Clustered Index Scan" EstimatedTotalSubtreeCost="5.1" TableCardinality="800000">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Alias="[m]" Column="[MemberId]" />
+</OutputList>
+<IndexScan Ordered="0" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+<DefinedValues>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Alias="[m]" Column="[MemberId]" />
+</DefinedValue>
+</DefinedValues>
+<Object Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Index="[PK_Members]" Alias="[m]" IndexKind="Clustered" Storage="RowStore" />
+<Predicate>
+<ScalarOperator ScalarString="[PharmacyDW].[dbo].[Members].[State] as [m].[State]=[@State]">
+<Compare CompareOp="EQ">
+<ScalarOperator ScalarString="[PharmacyDW].[dbo].[Members].[State] as [m].[State]">
+<Identifier>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Alias="[m]" Column="[State]" />
+</Identifier>
+</ScalarOperator>
+<ScalarOperator ScalarString="[@State]">
+<Identifier>
+<ColumnReference Column="@State" />
+</Identifier>
+</ScalarOperator>
+</Compare>
+</ScalarOperator>
+</Predicate>
+</IndexScan>
+</RelOp>
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="1" EstimateRewinds="61998" EstimatedExecutionMode="Row" EstimateRows="50" LogicalOp="Lazy Spool" NodeId="2" Parallel="0" PhysicalOp="Table Spool" EstimatedTotalSubtreeCost="2.9">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[PharmacyId]" />
+</OutputList>
+<Spool>
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="50" EstimatedRowsRead="5000" LogicalOp="Clustered Index Scan" NodeId="3" Parallel="0" PhysicalOp="Clustered Index Scan" EstimatedTotalSubtreeCost="0.0431" TableCardinality="5000">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[PharmacyId]" />
+</OutputList>
+<IndexScan Ordered="0" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+<DefinedValues>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[PharmacyId]" />
+</DefinedValue>
+</DefinedValues>
+<Object Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Index="[PK_Pharmacies]" Alias="[p]" IndexKind="Clustered" Storage="RowStore" />
+<Predicate>
+<ScalarOperator ScalarString="[PharmacyDW].[dbo].[Pharmacies].[State] as [p].[State]=[@State]">
+<Compare CompareOp="EQ">
+<ScalarOperator ScalarString="[PharmacyDW].[dbo].[Pharmacies].[State] as [p].[State]">
+<Identifier>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Pharmacies]" Alias="[p]" Column="[State]" />
+</Identifier>
+</ScalarOperator>
+<ScalarOperator ScalarString="[@State]">
+<Identifier>
+<ColumnReference Column="@State" />
+</Identifier>
+</ScalarOperator>
+</Compare>
+</ScalarOperator>
+</Predicate>
+</IndexScan>
+</RelOp>
+</Spool>
+</RelOp>
+</NestedLoops>
+</RelOp>
+<ParameterList>
+<ColumnReference Column="@State" ParameterDataType="char(2)" ParameterCompiledValue="'CA'" />
+</ParameterList>
+</QueryPlan>
+</StmtSimple>
+</Statements>
+</Batch>
+</BatchSequence>
+</ShowPlanXML>
