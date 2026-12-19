@@ -53,6 +53,11 @@ export function StatementHeader({ statements, stmt, findingsByStmt, onSelect }: 
           </span>
         )}
         <span className={`chip ${stmt.isActual ? "actual" : "estimated"}`}>{stmt.isActual ? "Actual plan" : "Estimated plan"}</span>
+        {stmt.queryVariantId !== undefined && (
+          <span className="chip estimated" title="SQL Server 2022 Parameter Sensitive Plan optimization chose this variant for the parameter's row-count range">
+            PSP variant {stmt.queryVariantId}
+          </span>
+        )}
         <button className="link-btn" onClick={() => setShowText((v) => !v)} aria-expanded={showText}>
           {showText ? "Hide" : "Show"} statement text
         </button>

@@ -17,46 +17,74 @@
       "file": "03-implicit-conversion.sqlplan",
       "note": "varchar NDC compared with an nvarchar parameter: CONVERT_IMPLICIT forces an index scan reading 2.4M rows for 12.",
       "actual": true,
-      "expect": ["implicit-conversion", "scan-residual-predicate"],
+      "expect": [
+        "implicit-conversion",
+        "scan-residual-predicate"
+      ],
       "topRule": "implicit-conversion"
     },
     {
       "file": "04-sort-spill-stale-stats.sqlplan",
       "note": "Statistics stale after 1.9M modifications: seek estimated 1,800 rows, got 412,000; the sort spilled at level 2.",
       "actual": true,
-      "expect": ["spill-to-tempdb", "row-estimate-skew", "missing-or-stale-statistics"]
+      "expect": [
+        "spill-to-tempdb",
+        "row-estimate-skew",
+        "missing-or-stale-statistics"
+      ]
     },
     {
       "file": "05-key-lookup-volume.sqlplan",
       "note": "Date-range seek on a narrow index needs 52,340 key lookups; the optimizer also requests a covering index.",
       "actual": true,
-      "expect": ["key-lookup-at-volume", "missing-index-request"],
+      "expect": [
+        "key-lookup-at-volume",
+        "missing-index-request"
+      ],
       "topRule": "key-lookup-at-volume"
     },
     {
       "file": "06-parameter-sniffing.sqlplan",
       "note": "Plan compiled for State='VT' (25 members) runs for 'CA' (48,000): nested loops seeks 48,000 times.",
       "actual": true,
-      "expect": ["row-estimate-skew", "parameter-sniffing", "nested-loops-large-input"]
+      "expect": [
+        "row-estimate-skew",
+        "parameter-sniffing",
+        "nested-loops-large-input"
+      ]
     },
     {
       "file": "07-eager-spool-scalar-udf-estimated.sqlplan",
       "note": "Estimated plan: correlated COUNT builds an eager index spool over Claims; a scalar UDF forces a serial plan.",
       "actual": false,
-      "expect": ["eager-index-spool", "scalar-udf", "nested-loops-large-input", "missing-index-request"]
+      "expect": [
+        "eager-index-spool",
+        "scalar-udf",
+        "nested-loops-large-input",
+        "missing-index-request"
+      ]
     },
     {
       "file": "08-cartesian-timeout-estimated.sqlplan",
       "note": "Estimated plan: comma join without a join predicate, optimizer timeout, no statistics on Pharmacies.State, Members stats sampled at 0.4%.",
       "actual": false,
-      "expect": ["no-join-predicate", "optimizer-timeout", "missing-or-stale-statistics", "nested-loops-large-input"],
+      "expect": [
+        "no-join-predicate",
+        "optimizer-timeout",
+        "missing-or-stale-statistics",
+        "nested-loops-large-input"
+      ],
       "topRule": "no-join-predicate"
     },
     {
       "file": "09-excessive-grant-thread-skew.sqlplan",
       "note": "Aggregate over-estimated 22x: 2.4 GB grant with 60 MB used; hash repartitioning on PharmacyId sends 93% of rows to one thread.",
       "actual": true,
-      "expect": ["memory-grant-misfit", "row-estimate-skew", "parallel-thread-skew"]
+      "expect": [
+        "memory-grant-misfit",
+        "row-estimate-skew",
+        "parallel-thread-skew"
+      ]
     },
     {
       "file": "10-multi-statement-batch.sqlplan",
@@ -65,6 +93,55 @@
       "expect": [],
       "statements": 4,
       "statementsWithPlan": 2
+    },
+    {
+      "file": "11-healthy-batch-adaptive-columnstore.sqlplan",
+      "note": "Healthy: batch-mode adaptive join (hash chosen) over a columnstore scan with segment elimination; own-elapsed times are per operator in batch mode.",
+      "actual": true,
+      "expect": []
+    },
+    {
+      "file": "12-row-goal-misfire.sqlplan",
+      "note": "TOP (10) row goal: the ordered scan was expected to stop after 40 rows but read 2.3M because the PlanId filter on the inner side matches far less often than estimated.",
+      "actual": true,
+      "expect": [
+        "row-estimate-skew",
+        "nested-loops-large-input"
+      ]
+    },
+    {
+      "file": "13-parallel-nested-loops.sqlplan",
+      "note": "Parallel nested loops with accurate estimates: inner executions are summed across threads, so no estimate skew; the 48,000 inner seeks are still flagged.",
+      "actual": true,
+      "expect": [
+        "nested-loops-large-input"
+      ]
+    },
+    {
+      "file": "14-psp-variant-sniffing.sqlplan",
+      "note": "SQL Server 2022 PSP variant 1 still misestimates: compiled for 'VT', ran with 'CA' in the same bucket.",
+      "actual": true,
+      "expect": [
+        "row-estimate-skew",
+        "parameter-sniffing",
+        "nested-loops-large-input"
+      ]
+    },
+    {
+      "file": "15-cursor-and-if-exists-estimated.sqlplan",
+      "note": "Healthy: a cursor's fetch plan and an IF EXISTS condition plan, both nested inside their statements.",
+      "actual": false,
+      "expect": [],
+      "statements": 3,
+      "statementsWithPlan": 3
+    },
+    {
+      "file": "16-legacy-2014-scan.sqlplan",
+      "note": "SQL Server 2014-era actual plan (no QueryTimeStats, ActualRowsRead or EstimatedRowsRead): scan reads the whole 2.4M-row table for 51 rows, detected from TableCardinality.",
+      "actual": true,
+      "expect": [
+        "scan-residual-predicate"
+      ]
     }
   ]
 }

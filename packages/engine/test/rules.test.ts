@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzePlan, parsePlan, RULES } from "../src";
+import { analyzePlan, flattenNodes, glossaryFor, parsePlan, RULES } from "../src";
 import { manifest, readFixture } from "./helpers";
 
 describe("sample corpus", () => {
@@ -20,6 +20,13 @@ describe("sample corpus", () => {
       if (entry.expect.length === 0) {
         it("raises no High finding on a healthy plan", () => {
           expect(result.findings.filter((f) => f.severity === "high")).toEqual([]);
+        });
+      }
+
+      if (entry.statements !== undefined) {
+        it("parses every statement", () => {
+          expect(plan.statements).toHaveLength(entry.statements!);
+          expect(plan.statements.filter((s) => s.hasPlan)).toHaveLength(entry.statementsWithPlan!);
         });
       }
 
@@ -153,5 +160,61 @@ describe("specific findings", () => {
     expect(strict.findings.some((f) => f.ruleId === "key-lookup-at-volume")).toBe(false);
     const off = analyzePlan(plan, { rules: { "missing-index-request": { enabled: false } } });
     expect(off.findings.some((f) => f.ruleId === "missing-index-request")).toBe(false);
+  });
+
+  it("labels a row goal misfire instead of blaming statistics", () => {
+    const f = run("12-row-goal-misfire.sqlplan").findings.find((x) => x.nodeId === 2)!;
+    expect(f.ruleId).toBe("row-estimate-skew");
+    expect(f.title).toMatch(/^Row goal misfire/);
+    expect(f.evidence.EstimateRowsWithoutRowGoal).toBe(2400000);
+    expect(f.fix).toContain("DISABLE_OPTIMIZER_ROWGOAL");
+  });
+
+  it("sums inner executions across threads in parallel nested loops", () => {
+    const { findings } = run("13-parallel-nested-loops.sqlplan");
+    expect(findings.some((x) => x.ruleId === "row-estimate-skew")).toBe(false);
+    expect(findings.find((x) => x.ruleId === "nested-loops-large-input")!.evidence.InnerActualExecutions).toBe(48000);
+  });
+
+  it("recognizes SQL Server 2022 PSP variants", () => {
+    const { plan, findings } = run("14-psp-variant-sniffing.sqlplan");
+    expect(plan.statements[0].queryVariantId).toBe(1);
+    expect(plan.statements[0].parameterSensitivePredicates[0].highBoundary).toBe(100000);
+    const f = findings.find((x) => x.ruleId === "parameter-sniffing")!;
+    expect(f.evidence.QueryVariantID).toBe(1);
+    expect(f.fix).toContain("Parameter Sensitive Plan variant 1");
+  });
+
+  it("computes batch-mode elapsed shares per operator", () => {
+    const { plan } = run("11-healthy-batch-adaptive-columnstore.sqlplan");
+    const nodes = flattenNodes(plan.statements[0].root);
+    const scan = nodes.find((n) => n.physicalOp === "Columnstore Index Scan")!;
+    expect(scan.ownElapsedMs).toBe(95);
+    expect(nodes.find((n) => n.physicalOp === "Adaptive Join")!.children).toHaveLength(3);
+  });
+
+  it("gives columnstore scans segment-elimination advice, at low severity", () => {
+    const { plan } = parsePlan(readFixture("11-healthy-batch-adaptive-columnstore.sqlplan"));
+    const f = analyzePlan(plan, { rules: { "scan-residual-predicate": { thresholds: { ratio: 10 } } } }).findings.find((x) => x.ruleId === "scan-residual-predicate")!;
+    expect(f.severity).toBe("low");
+    expect(f.fix).toContain("segment elimination");
+    expect(f.fix).not.toContain("CREATE NONCLUSTERED INDEX");
+  });
+
+  it("works on plans without QueryTimeStats, rows read or elapsed counters", () => {
+    const { plan, findings } = run("16-legacy-2014-scan.sqlplan");
+    const s = plan.statements[0];
+    expect(plan.version).toBe("1.2");
+    expect(s.isActual).toBe(true);
+    expect(s.elapsedTimeMs).toBeUndefined();
+    expect(findings[0].evidence.TableCardinality).toBe(2400000);
+  });
+
+  it("has a glossary entry for every operator in the corpus", () => {
+    const ops = new Set<string>();
+    for (const e of manifest) {
+      for (const s of parsePlan(readFixture(e.file)).plan.statements) for (const n of flattenNodes(s.root)) ops.add(n.physicalOp);
+    }
+    expect([...ops].filter((op) => !glossaryFor(op))).toEqual([]);
   });
 });

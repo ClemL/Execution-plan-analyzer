@@ -15,6 +15,11 @@ This is **V1** of the spec: one plan in, ranked findings out.
 | Markdown export (redacted by default) and redacted `.sqlplan` export | Done |
 | Redaction function and CLI | Done |
 | Multi-statement picker (spec lists it under V2; needed for batches) | Done |
+| Large plans (tree draws only what is on screen; 15,000 operators load in under 1 s) | Done |
+| Batch mode, adaptive joins, columnstore, row goals, Parameter Sensitive Plan variants, cursors, 2014-era plans | Done (synthetic fixtures) |
+| Corpus tooling: redaction check, `corpus add`, `corpus report` | Done |
+| Browser tests (Playwright) in CI, against production headers | Done |
+| **Exit criterion on real plans** | **Open: needs real plans (see Sample corpus)** |
 | Plan diff, index consolidation, share links | Not started (V2) |
 
 ## Run it
@@ -35,6 +40,12 @@ npm test
 npm run build
 ```
 
+Browser tests run against the production build, served by `vite preview` with the `vercel.json` headers. Each test fails on a console error, an uncaught exception, a CSP violation or any request to another origin. First run only: `npx playwright install chromium` in `apps/web`.
+
+```bash
+npm run e2e
+```
+
 ## Deploy to Vercel
 
 `vercel.json` at the repository root sets the install and build commands, the output folder (`apps/web/dist`) and a strict Content-Security-Policy (`connect-src 'self'`), so the deployed page cannot send plan data to another origin. Import the repository in Vercel with the root directory left at `/`, or from a terminal:
@@ -51,7 +62,9 @@ packages/engine   Parser, 15 rules, ranking, redaction, Markdown export, glossar
   src/rules       One pure function per rule: (statement context) -> FindingDraft[]
   test/fixtures   Sample corpus + manifest.json (expected findings per plan)
   bin/redact.ts   npm run redact -- <file|folder> [outdir] [--rename]
+  bin/corpus.ts   npm run corpus -- add <plan> --note "..." (--expect a,b | --healthy) | report
 apps/web          Vite + React single-page app; worker.ts runs the engine off the main thread.
+  e2e             Playwright tests (desktop and phone layouts)
 scripts           Export-QueryStorePlans.ps1: top Query Store plans by CPU into .\results
 ```
 
@@ -61,12 +74,12 @@ scripts           Export-QueryStorePlans.ps1: top Query Store plans by CPU into 
 |---|---|---|---|---|
 | 1 | implicit-conversion | High (Medium for cardinality-only warnings) | No | |
 | 2 | no-join-predicate | High | No | |
-| 3 | row-estimate-skew | High | Yes | ratio 10, minRows 1,000 |
+| 3 | row-estimate-skew | High | Yes | ratio 10, minRows 1,000; reports a row goal misfire when the estimate without the row goal covers the actual rows |
 | 4 | spill-to-tempdb | High | Yes | |
 | 5 | memory-grant-misfit | Medium | Yes | minGrantMb 100, maxUsedPct 10 |
 | 6 | parameter-sniffing | Medium | Yes | uses rule 3's defaults |
 | 7 | key-lookup-at-volume | Medium | No | executions 1,000 |
-| 8 | scan-residual-predicate | Medium | No | ratio 100, minRowsRead 10,000 |
+| 8 | scan-residual-predicate | Medium (Low on columnstore) | No | ratio 100, minRowsRead 10,000 |
 | 9 | nested-loops-large-input | Medium | No | innerExecutions 10,000, outerRatio 10, minOuterRows 1,000 |
 | 10 | eager-index-spool | Medium | No | |
 | 11 | scalar-udf | Medium | No | |
@@ -100,19 +113,35 @@ Deviations, each made to keep findings accurate or quiet on healthy plans:
 5. **Scan with residual predicate** has a `minRowsRead` floor of 10,000 so small-table scans do not fire.
 6. **Nested loops** skips loops whose inner side is a Key/RID Lookup; rule 7 covers those.
 7. **Parallel thread skew** fires above 50% on one thread and at least 10,000 rows, and reports the lowest skewed operator.
-8. **Missing/stale statistics** compares ModificationCount with the TableCardinality of an operator reading the same table; thresholds above are first guesses to calibrate against the real corpus.
+8. **Columnstore scans** with a residual predicate are Low, with segment-elimination advice instead of a CREATE INDEX: reading many rows and keeping few is normal for batch-mode scans.
+9. **Parameter Sensitive Plan (SQL Server 2022+):** rule 6 names the plan variant (`QueryVariantID`) and the dispatcher's predicate and boundaries, and adjusts the fix, because recompiling one variant does not change the others.
+10. **Missing/stale statistics** compares ModificationCount with the TableCardinality of an operator reading the same table; thresholds above are first guesses to calibrate against the real corpus.
 
 ## Sample corpus
 
-`packages/engine/test/fixtures` holds **10 synthetic plans** written to exercise each rule family, two healthy plans and a multi-statement batch. They are not captured from a server, so they test the engine against my reading of the ShowPlanXML schema, not against SQL Server's output. The V1 exit criterion still needs **real** plans:
+`packages/engine/test/fixtures` holds **16 synthetic plans**: one or more per rule family, three healthy plans (row mode, parallel hash, batch mode over columnstore), a multi-statement batch, a cursor with IF EXISTS, a row goal misfire, a PSP variant and a 2014-era (schema 1.2) plan. They are not captured from a server, so they test the engine against my reading of the ShowPlanXML schema, not against SQL Server's output. **V1 is not done until real plans pass.** The process:
 
-1. Export candidates with `scripts/Export-QueryStorePlans.ps1` (estimated) or save actual plans from SSMS.
-2. Redact: `npm run redact -- .\results --rename` (literals, comments and parameter values removed; objects renamed to T1, C1, ...).
-3. Copy the `.redacted.sqlplan` files into `packages/engine/test/fixtures` and add an entry to `manifest.json` with the one-line note and the expected rule ids.
-4. `npm test` asserts each plan produces exactly its expected rules, no High finding on healthy plans, and the same findings after redaction.
+1. Export candidates with `scripts/Export-QueryStorePlans.ps1` (estimated) or save actual plans from SSMS. Aim for 20 to 30: each rule family at least twice, plus at least five healthy plans from busy, fast queries.
+2. Redact and rename: `npm run redact -- .\results --rename` (literals, comments and parameter values removed; objects renamed to T1, C1, ...).
+3. Add each plan with what you know is wrong with it:
+
+   ```bash
+   npm run corpus -- add .\results\proc_slow.redacted.sqlplan --note "Stale stats on Claims cause a sort spill" --expect spill-to-tempdb,missing-or-stale-statistics
+   ```
+
+   ```bash
+   npm run corpus -- add .\results\member_lookup.redacted.sqlplan --note "Busy, fast lookup" --healthy
+   ```
+
+   `add` refuses a plan that still holds literals, parameter values or real object names (the repository is public; `--allow-names` overrides the names check only). It copies the plan as `NN-real-<slug>.sqlplan`, appends it to `manifest.json` and prints any difference between the expected and the fired rules.
+4. Calibrate: `npm run corpus -- report --verbose` lists, per plan, the missed and extra rules and the numbers behind each finding, then the count per rule. Change thresholds or rules until it reports no differences. It exits non-zero on any difference and runs in CI.
+5. `npm test` asserts each plan produces exactly its expected rules, no High finding on healthy plans, and the same findings after redaction.
+
+Relative paths in `redact` and `corpus` resolve against the folder `npm run` was started from. With `npm --prefix <repo>`, that is the repository root, so pass absolute paths.
 
 ## Privacy
 
 1. Parsing, analysis and redaction run in a Web Worker in the page; nothing is sent to a server. The production CSP (`connect-src 'self'`) blocks connections to other origins.
 2. Markdown export redacts literals and parameter values by default; the redacted `.sqlplan` export strips literals, comments and parameter values, and can rename objects.
 3. No analytics are included.
+4. The browser tests fail if the page requests anything from another origin.

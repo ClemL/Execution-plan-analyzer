@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzePlan, findingsToMarkdown, parsePlan, redactPlanXml, redactText } from "../src";
+import { analyzePlan, checkRedaction, findingsToMarkdown, parsePlan, redactPlanXml, redactText } from "../src";
 import { manifest, readFixture } from "./helpers";
 
 describe("redactText", () => {
@@ -21,6 +21,24 @@ describe("redactText", () => {
   it("blanks comments, which can hold anything", () => {
     expect(redactText("SELECT 1 -- patient 12345 Smith\nFROM t /* MRN 99 */")).toBe("SELECT ? -- [redacted]\nFROM t /* [redacted] */");
   });
+});
+
+describe("checkRedaction", () => {
+  it("is idempotent, so a redacted plan passes the check", () => {
+    const sql = "SELECT 1 FROM t WHERE a = N'x' AND b = 0x0AFF AND c = 1.5 -- note";
+    expect(redactText(redactText(sql))).toBe(redactText(sql));
+  });
+
+  for (const entry of manifest) {
+    it(`flags the raw plan and passes the redacted, renamed one: ${entry.file}`, () => {
+      const raw = parsePlan(readFixture(entry.file)).tree;
+      const r = redactPlanXml(readFixture(entry.file), { renameObjects: true });
+      const after = checkRedaction(parsePlan(r.xml).tree);
+      expect(after.literals).toEqual([]);
+      expect(after.names).toEqual([]);
+      expect(checkRedaction(raw).names.length).toBeGreaterThan(0);
+    });
+  }
 });
 
 describe("redactPlan", () => {

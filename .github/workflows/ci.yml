@@ -16,3 +16,16 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Install Chromium for the browser tests
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Browser tests (production build, production headers)
+        run: npm run e2e
+      - name: Corpus report
+        run: npm run corpus -- report
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: apps/web/test-results
+          retention-days: 7

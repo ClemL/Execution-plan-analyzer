@@ -89,6 +89,15 @@ function parseStatement(el: XmlElement, batchIndex: number): Statement {
     ceModelVersion: num(a.CardinalityEstimationModelVersion),
     queryHash: a.QueryHash,
     queryPlanHash: a.QueryPlanHash,
+    queryVariantId: num(a.QueryVariantID) ?? pspVariantFromText(a.StatementText),
+    parameterSensitivePredicates: descendants(el, "ParameterSensitivePredicate", STATEMENT_ELEMENTS).map((p) => {
+      const pred = child(p, "Predicate");
+      return {
+        predicate: pred ? scalarText(pred) : "",
+        lowBoundary: num(p.attrs.LowBoundary),
+        highBoundary: num(p.attrs.HighBoundary),
+      };
+    }),
     hasPlan: !!qp,
     isActual: false,
     waits: [],
@@ -196,6 +205,12 @@ function parseStatement(el: XmlElement, batchIndex: number): Statement {
   if (!stmt.subtreeCost && stmt.root) stmt.subtreeCost = stmt.root.subtreeCost;
   if (stmt.root) computeShares(stmt);
   return stmt;
+}
+
+/** "option (PLAN PER VALUE(... QueryVariantID = 2 ...))" appears in the text of PSP variant statements. */
+function pspVariantFromText(text: string | undefined): number | undefined {
+  const m = text ? /PLAN PER VALUE\([^)]*QueryVariantID\s*=\s*(\d+)/i.exec(text) : null;
+  return m ? Number(m[1]) : undefined;
 }
 
 function hasRuntime(n: PlanNode): boolean {
