@@ -139,6 +139,25 @@ export const rowEstimateSkew: Rule = {
       if (inheritedBy > 0) evidence.InheritedBy = `${inheritedBy} operator(s) above`;
       const pred = n.predicates.find((p) => p.kind === "Seek" || p.kind === "Predicate");
       if (pred) evidence[pred.kind] = pred.text;
+      // A row goal (TOP, EXISTS, IN, FAST n) lowers the estimate on purpose: the optimizer expects to stop early.
+      // When the estimate without the row goal matches reality, the problem is the row goal, not statistics.
+      const factor = ctx.thresholds.ratio ?? rowEstimateSkew.defaults.ratio;
+      const noGoal = n.estimateRowsWithoutRowGoal !== undefined ? n.estimateRowsWithoutRowGoal * Math.max(executionsForEstimate(n), 1) : undefined;
+      if (under && noGoal !== undefined && noGoal * factor >= skew.actual) {
+        return {
+          nodeId: n.nodeId,
+          title: `Row goal misfire: ${nodeLabel(n)} was expected to stop after ${fmtInt(skew.estimated)} rows and read ${fmtInt(skew.actual)}`,
+          evidence,
+          why: `A TOP, EXISTS, IN or FAST n gave the optimizer a row goal, so it costed this operator as if it would stop after ${fmtInt(skew.estimated)} rows (${fmtInt(noGoal)} without the goal). The rows it needed were rarer than assumed, so it read ${fmtInt(skew.actual)} rows through a plan chosen for a few.`,
+          fix: [
+            "-- Test the plan without the row goal (SQL Server 2016 SP1+):",
+            "OPTION (USE HINT ('DISABLE_OPTIMIZER_ROWGOAL'));",
+            "-- Durable fixes: an index that returns rows in the ORDER BY order already filtered,",
+            "-- or fix the selectivity estimate of the filter that makes matches rarer than assumed (often on the inner side of the join).",
+          ].join("\n"),
+          magnitude: logScale(skew.ratio, 10, 10_000),
+        };
+      }
       return {
         nodeId: n.nodeId,
         title: `Row estimate ${under ? "too low" : "too high"} by ${Math.round(skew.ratio).toLocaleString("en-US")}x at ${nodeLabel(n)}`,

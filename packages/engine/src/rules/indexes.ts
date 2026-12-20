@@ -140,6 +140,24 @@ export const scanResidualPredicate: Rule = {
       if (n.runtime?.logicalReads !== undefined) evidence.ActualLogicalReads = n.runtime.logicalReads;
       const tbl = n.object?.table ?? "[Table]";
       const output = uniqueCols(n.output.filter((c) => sameTable(c, n.object ?? {}))).filter((c) => !cols.includes(c));
+      const columnstore = /columnstore/i.test(n.physicalOp) || /columnstore/i.test(n.object?.storage ?? "");
+      if (columnstore) {
+        out.push({
+          nodeId: n.nodeId,
+          severity: "low",
+          title: `Columnstore scan reads ${fmtInt(read)} rows to return ${fmtInt(returned)} on ${tableName(n.object) || "a table"}`,
+          evidence,
+          why: `Segment elimination skipped less data than it could: the scan still read ${fmtInt(ratio)} rows per row returned. Columnstore scans are cheap per row, so this matters mainly on large tables or frequent queries.`,
+          fix: [
+            "-- Improve segment elimination rather than adding a rowstore index:",
+            `--   * keep rows ordered by the filter column (${cols.join(", ") || "the predicate column"}): rebuild as an ordered columnstore (SQL Server 2022+ / Azure SQL)`,
+            "--     or load data in that order; check min/max overlap in sys.column_store_segments,",
+            "--   * partition by the filter column, or add a nonclustered rowstore index only for highly selective lookups.",
+          ].join("\n"),
+          magnitude: logScale(ratio, t.ratio, 1_000_000) * 0.5,
+        });
+        continue;
+      }
       out.push({
         nodeId: n.nodeId,
         title: `${n.physicalOp} reads ${fmtInt(read)} rows to return ${fmtInt(returned)} on ${tableName(n.object) || "a table"}`,

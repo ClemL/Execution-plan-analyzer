@@ -153,6 +153,13 @@ export const parameterSniffing: Rule = {
       evidence[`${p.name}.ParameterCompiledValue`] = p.compiledValue!;
       evidence[`${p.name}.ParameterRuntimeValue`] = p.runtimeValue!;
     }
+    const psp = ctx.stmt.queryVariantId !== undefined;
+    if (psp) {
+      evidence.QueryVariantID = ctx.stmt.queryVariantId!;
+      for (const p of ctx.stmt.parameterSensitivePredicates) {
+        evidence.ParameterSensitivePredicate = `${p.predicate} (boundaries ${p.lowBoundary ?? "?"} / ${p.highBoundary ?? "?"} rows)`;
+      }
+    }
     evidence.WorstEstimate = `${nodeLabel(worst.node)} (node ${worst.node.nodeId}): ${fmtInt(worst.skew.estimated)} estimated vs ${fmtInt(worst.skew.actual)} actual`;
     const names = differing.map((p) => p.name).join(", ");
     return [
@@ -162,6 +169,12 @@ export const parameterSniffing: Rule = {
         evidence,
         why: `The cached plan was optimized for ${differing.map((p) => `${p.name} = ${p.compiledValue}`).join(", ")}, but this execution used ${differing.map((p) => `${p.runtimeValue}`).join(", ")}, and the row estimates are off by ${Math.round(worst.skew.ratio).toLocaleString("en-US")}x. A plan that suits one value can be very slow for another.`,
         fix: [
+          ...(psp
+            ? [
+                `-- This is Parameter Sensitive Plan variant ${ctx.stmt.queryVariantId}: SQL Server 2022 already splits plans by the predicate's row count,`,
+                "-- but values in the same bucket still differ enough to misestimate. The options below still apply; PSP is not a fix here.",
+              ]
+            : []),
           "-- Options, from narrowest to broadest:",
           "--   OPTION (RECOMPILE)                          -- fresh plan each call; costs compile CPU on frequent calls",
           `--   OPTION (OPTIMIZE FOR (${differing[0].name} = <typical value>))  -- one plan tuned for the common case`,

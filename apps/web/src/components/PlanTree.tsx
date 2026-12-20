@@ -53,6 +53,37 @@ export function PlanTree({ stmt, findings, selectedNode, onSelect }: Props) {
   }, [findings]);
   const nodeCount = useMemo(() => flattenNodes(stmt.root).length, [stmt]);
 
+  // Viewport culling: only operators and edges near the visible area are rendered,
+  // so plans with thousands of operators stay responsive.
+  const [view, setView] = useState({ left: 0, top: 0, width: 1600, height: 1200 });
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setView({ left: el.scrollLeft, top: el.scrollTop, width: el.clientWidth, height: el.clientHeight });
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    const ro = new ResizeObserver(onScroll);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      ro.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  const margin = 600;
+  const vx0 = view.left / zoom - margin;
+  const vy0 = view.top / zoom - margin;
+  const vx1 = (view.left + view.width) / zoom + margin;
+  const vy1 = (view.top + view.height) / zoom + margin;
+  const visible = (x0: number, y0: number, x1: number, y1: number) => x1 >= vx0 && x0 <= vx1 && y1 >= vy0 && y0 <= vy1;
+
   // Fit wide plans on first render.
   useEffect(() => {
     const el = scroller.current;
@@ -99,6 +130,7 @@ export function PlanTree({ stmt, findings, selectedNode, onSelect }: Props) {
           {placed.map(({ node, x, y }) =>
             node.children.map((c) => {
               const cp = pos.get(c.nodeId)!;
+              if (!visible(x + W, Math.min(y, cp.y), cp.x, Math.max(y, cp.y) + H)) return null;
               const rows = rowsOf(c);
               const sw = Math.min(14, 1 + Math.log10(rows + 1) * 1.7);
               const mid = x + W + GAP_X / 2;
@@ -116,6 +148,7 @@ export function PlanTree({ stmt, findings, selectedNode, onSelect }: Props) {
             }),
           )}
           {placed.map(({ node, x, y }) => {
+            if (!visible(x, y, x + W, y + H) && node.nodeId !== selectedNode) return null;
             const nf = byNode.get(node.nodeId) ?? [];
             const sev = maxSeverity(nf);
             const ratio = estimateRatio(node);

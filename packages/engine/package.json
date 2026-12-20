@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "redact": "tsx bin/redact.ts"
+    "redact": "tsx bin/redact.ts",
+    "corpus": "tsx bin/corpus.ts"
   },
   "dependencies": {
     "saxes": "^6.0.0"

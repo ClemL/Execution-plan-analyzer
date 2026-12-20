@@ -154,7 +154,8 @@ export function redactText(text: string, renamer?: { get(name: string): string |
     // Binary literal
     if (ch === "0" && (next === "x" || next === "X") && !isWordChar(prev)) {
       let j = i + 2;
-      while (j < n && /[0-9a-fA-F]/.test(text[j])) j++;
+      if (text[j] === "?") j++; // already redacted
+      else while (j < n && /[0-9a-fA-F]/.test(text[j])) j++;
       out += "0x?";
       lit();
       prevToken = "0x";
@@ -273,4 +274,35 @@ function renameValue(v: string, renamer: Renamer): string {
 /** Convenience: XML text in, redacted XML text out. */
 export function redactPlanXml(xmlText: string, options: RedactOptions = {}): RedactResult {
   return redactPlan(parseXml(xmlText), options);
+}
+
+const PARAM_TOKEN = /^\(\?\d+\)$/;
+const RENAMED = /^\[?(?:D|S|T|IX|ST|C|F|P)\d+\]?$/;
+
+export interface RedactionCheck {
+  ok: boolean;
+  /** Literals or parameter values still present. */
+  literals: string[];
+  /** Object names that were not renamed (only matters if the plan will be published). */
+  names: string[];
+}
+
+/**
+ * Check whether a plan is already redacted: no literal survives another redaction pass,
+ * every parameter value is a token, and (for `names`) every object name is a T1/C1-style token.
+ */
+export function checkRedaction(tree: XmlElement): RedactionCheck {
+  const literals = new Set<string>();
+  const names = new Set<string>();
+  walk(tree, (el, parent) => {
+    for (const [k, v] of Object.entries(el.attrs)) {
+      if (PARAM_VALUE_ATTRS.has(k) && !PARAM_TOKEN.test(v)) literals.add(`${k}=${v}`);
+      else if (TEXT_ATTRS.has(k) && k !== "FunctionName" && k !== "ProcName" && redactText(v) !== v) literals.add(`${k}: ${v.slice(0, 80)}`);
+      else if (NAME_ATTRS.includes(k) && !RENAMED.test(v) && !KEEP_SCHEMAS.has(norm(v))) names.add(v);
+    }
+    if (el.local === "ColumnReference" && el.attrs.Table && el.attrs.Column && !RENAMED.test(el.attrs.Column)) names.add(el.attrs.Column);
+    if (el.local === "Column" && parent?.local === "ColumnGroup" && el.attrs.Name && !RENAMED.test(el.attrs.Name)) names.add(el.attrs.Name);
+    return true;
+  });
+  return { ok: literals.size === 0, literals: [...literals], names: [...names] };
 }

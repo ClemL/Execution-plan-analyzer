@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ShowPlanXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Version="1.564" Build="16.0.4165.4" xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan">
+<BatchSequence>
+<Batch>
+<Statements>
+<StmtSimple StatementCompId="2" StatementEstRows="624000" StatementId="1" StatementOptmLevel="FULL" CardinalityEstimationModelVersion="160" StatementSubTreeCost="10.6" StatementText="SELECT c.PaidAmount FROM dbo.Members AS m JOIN dbo.Claims AS c ON c.MemberId = m.MemberId WHERE m.State = @State;" StatementType="SELECT" QueryHash="0x8E1C2D3A4B5C6D7E" QueryPlanHash="0x1A2B3C4D5E6F7081" RetrievedFromCache="true" SecurityPolicyApplied="false">
+<StatementSetOptions ANSI_NULLS="true" ANSI_PADDING="true" ANSI_WARNINGS="true" ARITHABORT="true" CONCAT_NULL_YIELDS_NULL="true" NUMERIC_ROUNDABORT="false" QUOTED_IDENTIFIER="true" />
+<QueryPlan DegreeOfParallelism="4" CachedPlanSize="40" CompileTime="3" CompileCPU="3" CompileMemory="312">
+<OptimizerHardwareDependentProperties EstimatedAvailableMemoryGrant="419430" EstimatedPagesCached="104857" EstimatedAvailableDegreeOfParallelism="4" MaxCompileMemory="3326952" />
+<OptimizerStatsUsage>
+<StatisticsInfo Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Statistics="[IX_Members_State]" ModificationCount="800" SamplingPercent="100" LastUpdate="2026-12-14T02:10:33.41" />
+<StatisticsInfo Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Statistics="[IX_Claims_MemberId_Cover]" ModificationCount="4100" SamplingPercent="100" LastUpdate="2026-12-14T02:10:33.41" />
+</OptimizerStatsUsage>
+<WaitStats>
+<Wait WaitType="CXPACKET" WaitTimeMs="900" WaitCount="30" />
+</WaitStats>
+<QueryTimeStats CpuTime="1260" ElapsedTime="425" />
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="624000" LogicalOp="Gather Streams" NodeId="0" Parallel="0" PhysicalOp="Parallelism" EstimatedTotalSubtreeCost="10.6">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PaidAmount]" />
+</OutputList>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="640000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="420" ActualCPUms="20" />
+</RunTimeInformation>
+<Parallelism>
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="624000" LogicalOp="Inner Join" NodeId="1" Parallel="1" PhysicalOp="Nested Loops" EstimatedTotalSubtreeCost="9.8">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PaidAmount]" />
+</OutputList>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="0" Batches="0" ActualEndOfScans="0" ActualExecutions="0" ActualExecutionMode="Row" />
+<RunTimeCountersPerThread Thread="1" ActualRows="160000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="340" ActualCPUms="330" />
+<RunTimeCountersPerThread Thread="2" ActualRows="160000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="340" ActualCPUms="330" />
+<RunTimeCountersPerThread Thread="3" ActualRows="160000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="340" ActualCPUms="330" />
+<RunTimeCountersPerThread Thread="4" ActualRows="160000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="340" ActualCPUms="330" />
+</RunTimeInformation>
+<NestedLoops Optimized="0">
+<OuterReferences>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Alias="[m]" Column="[MemberId]" />
+</OuterReferences>
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="48000" EstimatedRowsRead="48000" LogicalOp="Index Seek" NodeId="2" Parallel="1" PhysicalOp="Index Seek" EstimatedTotalSubtreeCost="0.21" TableCardinality="800000">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Alias="[m]" Column="[MemberId]" />
+</OutputList>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="0" Batches="0" ActualEndOfScans="0" ActualExecutions="0" ActualExecutionMode="Row" />
+<RunTimeCountersPerThread Thread="1" ActualRows="12000" ActualRowsRead="12000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="12" ActualCPUms="11" ActualScans="1" ActualLogicalReads="40" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="2" ActualRows="12000" ActualRowsRead="12000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="12" ActualCPUms="11" ActualScans="1" ActualLogicalReads="40" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="3" ActualRows="12000" ActualRowsRead="12000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="12" ActualCPUms="11" ActualScans="1" ActualLogicalReads="40" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="4" ActualRows="12000" ActualRowsRead="12000" Batches="0" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row" ActualElapsedms="12" ActualCPUms="11" ActualScans="1" ActualLogicalReads="40" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+</RunTimeInformation>
+<IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+<DefinedValues>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Alias="[m]" Column="[MemberId]" />
+</DefinedValue>
+</DefinedValues>
+<Object Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Index="[IX_Members_State]" Alias="[m]" IndexKind="NonClustered" Storage="RowStore" />
+<SeekPredicates>
+<SeekPredicateNew>
+<SeekKeys>
+<Prefix ScanType="EQ">
+<RangeColumns>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Alias="[m]" Column="[State]" />
+</RangeColumns>
+<RangeExpressions>
+<ScalarOperator ScalarString="[@State]">
+<Identifier>
+<ColumnReference Column="@State" />
+</Identifier>
+</ScalarOperator>
+</RangeExpressions>
+</Prefix>
+</SeekKeys>
+</SeekPredicateNew>
+</SeekPredicates>
+</IndexScan>
+</RelOp>
+<RelOp AvgRowSize="15" EstimateCPU="0.0001581" EstimateIO="0.003125" EstimateRebinds="47999" EstimateRewinds="0" EstimatedExecutionMode="Row" EstimateRows="13" EstimatedRowsRead="13" LogicalOp="Index Seek" NodeId="3" Parallel="1" PhysicalOp="Index Seek" EstimatedTotalSubtreeCost="0.004" TableCardinality="2400000">
+<OutputList>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PaidAmount]" />
+</OutputList>
+<RunTimeInformation>
+<RunTimeCountersPerThread Thread="0" ActualRows="0" Batches="0" ActualEndOfScans="0" ActualExecutions="0" ActualExecutionMode="Row" />
+<RunTimeCountersPerThread Thread="1" ActualRows="160000" ActualRowsRead="160000" Batches="0" ActualEndOfScans="1" ActualExecutions="12000" ActualExecutionMode="Row" ActualElapsedms="310" ActualCPUms="300" ActualScans="12000" ActualLogicalReads="38500" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="2" ActualRows="160000" ActualRowsRead="160000" Batches="0" ActualEndOfScans="1" ActualExecutions="12000" ActualExecutionMode="Row" ActualElapsedms="310" ActualCPUms="300" ActualScans="12000" ActualLogicalReads="38500" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="3" ActualRows="160000" ActualRowsRead="160000" Batches="0" ActualEndOfScans="1" ActualExecutions="12000" ActualExecutionMode="Row" ActualElapsedms="310" ActualCPUms="300" ActualScans="12000" ActualLogicalReads="38500" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+<RunTimeCountersPerThread Thread="4" ActualRows="160000" ActualRowsRead="160000" Batches="0" ActualEndOfScans="1" ActualExecutions="12000" ActualExecutionMode="Row" ActualElapsedms="310" ActualCPUms="300" ActualScans="12000" ActualLogicalReads="38500" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" />
+</RunTimeInformation>
+<IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+<DefinedValues>
+<DefinedValue>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[PaidAmount]" />
+</DefinedValue>
+</DefinedValues>
+<Object Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Index="[IX_Claims_MemberId_Cover]" Alias="[c]" IndexKind="NonClustered" Storage="RowStore" />
+<SeekPredicates>
+<SeekPredicateNew>
+<SeekKeys>
+<Prefix ScanType="EQ">
+<RangeColumns>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Claims]" Alias="[c]" Column="[MemberId]" />
+</RangeColumns>
+<RangeExpressions>
+<ScalarOperator ScalarString="[PharmacyDW].[dbo].[Members].[MemberId] as [m].[MemberId]">
+<Identifier>
+<ColumnReference Database="[PharmacyDW]" Schema="[dbo]" Table="[Members]" Alias="[m]" Column="[MemberId]" />
+</Identifier>
+</ScalarOperator>
+</RangeExpressions>
+</Prefix>
+</SeekKeys>
+</SeekPredicateNew>
+</SeekPredicates>
+</IndexScan>
+</RelOp>
+</NestedLoops>
+</RelOp>
+</Parallelism>
+</RelOp>
+<ParameterList>
+<ColumnReference Column="@State" ParameterDataType="char(2)" ParameterCompiledValue="'CA'" ParameterRuntimeValue="'CA'" />
+</ParameterList>
+</QueryPlan>
+</StmtSimple>
+</Statements>
+</Batch>
+</BatchSequence>
+</ShowPlanXML>

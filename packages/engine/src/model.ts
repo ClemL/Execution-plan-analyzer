@@ -204,6 +204,10 @@ export interface Statement {
   ceModelVersion?: number;
   queryHash?: string;
   queryPlanHash?: string;
+  /** SQL Server 2022 Parameter Sensitive Plan optimization: this plan is variant N of a dispatcher. */
+  queryVariantId?: number;
+  /** PSP predicates and boundaries that route parameter values to variants. */
+  parameterSensitivePredicates: { predicate: string; lowBoundary?: number; highBoundary?: number }[];
   hasPlan: boolean;
   isActual: boolean;
   dop?: number;

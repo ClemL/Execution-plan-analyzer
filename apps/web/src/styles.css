@@ -127,7 +127,7 @@ button { font: inherit; color: inherit; }
 .metric.waits ol { margin: 2px 0 0; padding-left: 18px; font-size: 12px; }
 
 .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(340px, 430px) 1fr; gap: 12px; }
-.right { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.right { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; height: calc(100vh - 210px); min-height: 480px; position: sticky; top: 64px; }
 
 /* Findings */
 .findings { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow: auto; max-height: calc(100vh - 210px); position: sticky; top: 64px; box-shadow: var(--shadow); }
@@ -167,11 +167,11 @@ button { font: inherit; color: inherit; }
 .term { border-bottom: 1px dotted currentColor; cursor: help; }
 
 /* Plan tree */
-.tree-wrap { flex: 1; min-height: 320px; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; }
+.tree-wrap { flex: 1; min-height: 240px; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; }
 .tree-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); font-size: 12px; flex-wrap: wrap; }
 .zoom { display: flex; gap: 4px; align-items: center; }
 .zoom .mono { width: 44px; text-align: center; }
-.tree-scroll { flex: 1; overflow: auto; min-height: 300px; max-height: 62vh; background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 18px 18px; }
+.tree-scroll { flex: 1; overflow: auto; min-height: 0; background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 18px 18px; }
 .edge { fill: none; stroke: var(--edge); stroke-linejoin: round; opacity: 0.85; }
 .arrow-head { fill: var(--edge); }
 .op { cursor: pointer; }
@@ -248,7 +248,8 @@ button { font: inherit; color: inherit; }
   .metric.waits { grid-column: 1 / -1; }
   .workspace { display: flex; flex-direction: column; }
   .findings { position: static; max-height: none; }
-  .tree-scroll { max-height: 70vh; }
+  .right { height: auto; min-height: 0; position: static; }
+  .tree-scroll { flex: none; height: 70vh; }
   .sheet { position: fixed; inset: 0; z-index: 45; background: rgba(0, 0, 0, 0.4); display: flex; align-items: flex-end; }
   .sheet .drawer { width: 100%; max-height: 88vh; border-radius: 12px 12px 0 0; }
   .drawer-body { grid-template-columns: 1fr; }

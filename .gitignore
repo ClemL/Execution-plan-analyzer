@@ -5,3 +5,5 @@ dist/
 .DS_Store
 results/
 coverage/
+test-results/
+playwright-report/
