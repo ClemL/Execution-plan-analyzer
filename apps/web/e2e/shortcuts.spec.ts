@@ -3,10 +3,10 @@ import { expect, openSample, test } from "./fixtures";
 
 const shortcuts = (page: import("@playwright/test").Page) => page.getByRole("dialog", { name: "Keyboard shortcuts" });
 
-test("? and the header's ⌨ open Keyboard shortcuts; F1 does while typing", async ({ page }) => {
+test("? and Display settings open Keyboard shortcuts; F1 does while typing", async ({ page }) => {
   await page.goto("/");
   // The shortcuts attach once the page has rendered.
-  await expect(page.getByRole("button", { name: "Keyboard shortcuts" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Display settings" })).toBeVisible();
   await page.keyboard.press("Shift+Slash");
   const dialog = shortcuts(page);
   await expect(dialog).toBeVisible();
@@ -25,9 +25,12 @@ test("? and the header's ⌨ open Keyboard shortcuts; F1 does while typing", asy
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
+  await page.getByRole("button", { name: "Display settings" }).click();
+  await page.getByRole("dialog", { name: "Display settings" }).getByRole("button", { name: /^Keyboard shortcuts/ }).click();
   await expect(dialog).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Display settings" })).toHaveCount(0);
   await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("button", { name: "Display settings" })).toBeFocused();
 
   // In the paste box ? types, and F1 still opens the list.
   const box = page.getByLabel("Or paste ShowPlanXML");
