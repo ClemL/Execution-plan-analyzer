@@ -22,6 +22,14 @@ This is **V1** of the spec: one plan in, ranked findings out.
 | **Exit criterion on real plans** | **Open: needs real plans (see Sample corpus)** |
 | Plan diff, index consolidation, share links | Not started (V2) |
 
+## Keyboard shortcuts
+
+`?` or `F1` (or the header's ⌨ button) lists them. The keys follow the standard the owner's other apps share
+(`apps/web/src/lib/hotkeys.ts`, the same file as md-notebook's): `Ctrl+O` opens a plan file, `Ctrl+V` on the page
+analyzes a plan on the clipboard, `j` and `k` step through the findings, `Ctrl+C` copies and `Ctrl+S` downloads the
+findings as Markdown with the Export menu's choices, and `Esc` closes the operator details. Each button names its key
+in its tooltip.
+
 ## Run it
 
 ```bash
@@ -64,6 +72,7 @@ packages/engine   Parser, 15 rules, ranking, redaction, Markdown export, glossar
   bin/redact.ts   npm run redact -- <file|folder> [outdir] [--rename]
   bin/corpus.ts   npm run corpus -- add <plan> --note "..." (--expect a,b | --healthy) | report
 apps/web          Vite + React single-page app; worker.ts runs the engine off the main thread.
+  src/lib         hotkeys.ts: the shortcut rules shared with the owner's other apps (unit tests in test/)
   e2e             Playwright tests (desktop and phone layouts)
 scripts           Export-QueryStorePlans.ps1: top Query Store plans by CPU into .\results
 ```
