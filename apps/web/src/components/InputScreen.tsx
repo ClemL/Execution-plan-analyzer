@@ -1,15 +1,17 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { SAMPLES } from "../samples";
 
 interface Props {
-  onFile(file: File): void;
   onText(text: string, name: string): void;
   error?: { message: string; hint?: string } | null;
+  /** The drop area's tooltip, naming the page's Ctrl+O. */
+  openTip: string;
+  /** Opens the page's one file chooser, the one Ctrl+O opens. */
+  onChoose(): void;
 }
 
-export function InputScreen({ onFile, onText, error }: Props) {
+export function InputScreen({ onText, error, openTip, onChoose }: Props) {
   const [text, setText] = useState("");
-  const fileRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="input-screen">
@@ -31,27 +33,20 @@ export function InputScreen({ onFile, onText, error }: Props) {
       <div className="input-grid">
         <div
           className="dropzone"
-          onClick={() => fileRef.current?.click()}
-          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && fileRef.current?.click()}
+          onClick={() => onChoose()}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onChoose()}
           role="button"
           tabIndex={0}
+          title={openTip}
+          aria-keyshortcuts="Control+O"
         >
           <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
             <path d="M12 3v12m0-12 4.5 4.5M12 3 7.5 7.5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <strong>Drop a .sqlplan or .xml file</strong>
-          <span>or click to choose one</span>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".sqlplan,.xml,.txt,application/xml,text/xml"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) onFile(f);
-              e.target.value = "";
-            }}
-          />
+          <span>
+            or click to choose one <kbd>Ctrl+O</kbd>
+          </span>
         </div>
 
         <div className="paste">

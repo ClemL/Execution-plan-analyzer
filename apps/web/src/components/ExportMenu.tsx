@@ -1,21 +1,25 @@
-import { findingsToMarkdown, type Finding, type PlanModel, type SkippedRule } from "@epa/engine";
 import { useEffect, useRef, useState } from "react";
+import { STANDARD, ariaShortcuts, shortcutLabel, withHotkey } from "../lib/hotkeys";
 import type { PlanWorker } from "../planWorker";
-import { baseName, copyText, downloadText, stamp } from "../util";
+import { baseName, downloadText, stamp } from "../util";
+
+export type ExportScope = "statement" | "all";
 
 interface Props {
-  plan: PlanModel;
   name: string;
-  findings: Finding[];
-  skipped: SkippedRule[];
-  statementId: number;
   worker: PlanWorker;
+  /** Export's choices live in the page, so Ctrl+C and Ctrl+S copy and download what this menu would. */
+  scope: ExportScope;
+  onScope(scope: ExportScope): void;
+  includeValues: boolean;
+  onIncludeValues(include: boolean): void;
+  /** Copy and Download .md, the same functions the keys run. */
+  onCopy(): Promise<boolean>;
+  onDownload(): void;
 }
 
-export function ExportMenu({ plan, name, findings, skipped, statementId, worker }: Props) {
+export function ExportMenu({ name, worker, scope, onScope, includeValues, onIncludeValues, onCopy, onDownload }: Props) {
   const [open, setOpen] = useState(false);
-  const [scope, setScope] = useState<"statement" | "all">("statement");
-  const [includeValues, setIncludeValues] = useState(false);
   const [rename, setRename] = useState(false);
   const [status, setStatus] = useState<string>("");
   const ref = useRef<HTMLDivElement>(null);
@@ -32,12 +36,6 @@ export function ExportMenu({ plan, name, findings, skipped, statementId, worker 
     };
   }, [open]);
 
-  const markdown = () => {
-    const list = scope === "all" ? findings : findings.filter((f) => f.statementId === statementId);
-    const sk = scope === "all" ? skipped : skipped.filter((s) => s.statementId === statementId);
-    return findingsToMarkdown(plan, list, { redact: !includeValues, skipped: sk, title: `Execution plan findings: ${baseName(name)}` });
-  };
-
   const flash = (s: string) => {
     setStatus(s);
     setTimeout(() => setStatus(""), 2500);
@@ -45,22 +43,38 @@ export function ExportMenu({ plan, name, findings, skipped, statementId, worker 
 
   return (
     <div className="export" ref={ref}>
-      <button className="btn" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="true">
+      <button
+        className="btn"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="true"
+        title={`Copy or download the findings as Markdown (${shortcutLabel(STANDARD.copy.keys)}, ${shortcutLabel(STANDARD.save.keys)}), or a redacted plan`}
+      >
         Export
       </button>
       {open && (
         <div className="export-menu" role="menu">
           <fieldset>
             <legend>Findings as Markdown</legend>
-            <label><input type="radio" checked={scope === "statement"} onChange={() => setScope("statement")} /> This statement</label>
-            <label><input type="radio" checked={scope === "all"} onChange={() => setScope("all")} /> All statements</label>
-            <label><input type="checkbox" checked={includeValues} onChange={(e) => setIncludeValues(e.target.checked)} /> Include literal and parameter values</label>
+            <label><input type="radio" checked={scope === "statement"} onChange={() => onScope("statement")} /> This statement</label>
+            <label><input type="radio" checked={scope === "all"} onChange={() => onScope("all")} /> All statements</label>
+            <label><input type="checkbox" checked={includeValues} onChange={(e) => onIncludeValues(e.target.checked)} /> Include literal and parameter values</label>
             <div className="row">
-              <button className="btn primary small" onClick={async () => flash((await copyText(markdown())) ? "Markdown copied" : "Copy failed; use Download")}>
-                Copy
+              <button
+                className="btn primary small"
+                title={withHotkey("Copy the findings as Markdown", STANDARD.copy.keys)}
+                aria-keyshortcuts={ariaShortcuts(STANDARD.copy.keys)}
+                onClick={async () => flash((await onCopy()) ? "Markdown copied" : "Copy failed; use Download")}
+              >
+                Copy <kbd>{shortcutLabel(STANDARD.copy.keys)}</kbd>
               </button>
-              <button className="btn small" onClick={() => downloadText(`${baseName(name)}_findings_${stamp()}.md`, markdown(), "text/markdown")}>
-                Download .md
+              <button
+                className="btn small"
+                title={withHotkey("Download the findings as a Markdown file", STANDARD.save.keys)}
+                aria-keyshortcuts={ariaShortcuts(STANDARD.save.keys)}
+                onClick={onDownload}
+              >
+                Download .md <kbd>{shortcutLabel(STANDARD.save.keys)}</kbd>
               </button>
             </div>
           </fieldset>

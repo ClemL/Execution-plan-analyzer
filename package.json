@@ -15,7 +15,7 @@
     "dev": "npm run dev -w @epa/web",
     "build": "npm run build -w @epa/web",
     "preview": "npm run preview -w @epa/web",
-    "test": "npm run test -w @epa/engine",
+    "test": "npm run test -w @epa/engine && npm run test -w @epa/web",
     "typecheck": "npm run typecheck -w @epa/engine && npm run typecheck -w @epa/web",
     "redact": "npm run redact -w @epa/engine --",
     "corpus": "npm run corpus -w @epa/engine --",
