@@ -24,11 +24,22 @@ This is **V1** of the spec: one plan in, ranked findings out.
 
 ## Keyboard shortcuts
 
-`?` or `F1` (or the header's ⌨ button) lists them. The keys follow the standard the owner's other apps share
+`?` or `F1` (or Display settings → Keyboard shortcuts) lists them. The keys follow the standard the owner's other apps share
 (`apps/web/src/lib/hotkeys.ts`, the same file as md-notebook's): `Ctrl+O` opens a plan file, `Ctrl+V` on the page
 analyzes a plan on the clipboard, `j` and `k` step through the findings, `Ctrl+C` copies and `Ctrl+S` downloads the
 findings as Markdown with the Export menu's choices, and `Esc` closes the operator details. Each button names its key
 in its tooltip.
+
+## Display settings
+
+The header's gear holds what every one of the owner's apps offers, in the same order and with the same ids:
+**Theme** (System, the default, follows the device's light or dark mode; Light; Dark; OLED, true black for AMOLED
+screens; High contrast, 7:1 or better), **Density** (Compact, Normal, Cozy), **Text size** (75% to 130%), **This
+screen** (the window's size in CSS pixels), **Keyboard shortcuts** and **Reset display settings**. Choices are kept in
+this browser (`epa:theme`, `epa:density`, `epa:text-size`) and applied before first paint by `public/boot.js`, a file
+because the Content-Security-Policy blocks inline scripts. The themes' colours and the fonts (Segoe UI Variable,
+Cascadia Code) come from `apps/web/src/palette.css`, identical in all seven repos. The plan tree's labels keep their
+size, since Zoom enlarges them.
 
 ## Run it
 
@@ -72,7 +83,9 @@ packages/engine   Parser, 15 rules, ranking, redaction, Markdown export, glossar
   bin/redact.ts   npm run redact -- <file|folder> [outdir] [--rename]
   bin/corpus.ts   npm run corpus -- add <plan> --note "..." (--expect a,b | --healthy) | report
 apps/web          Vite + React single-page app; worker.ts runs the engine off the main thread.
-  src/lib         hotkeys.ts: the shortcut rules shared with the owner's other apps (unit tests in test/)
+  src/lib         hotkeys.ts: the shortcut rules shared with the owner's other apps; display.ts: Display settings
+  src/palette.css the shared themes' colours and fonts, identical in the owner's other apps
+  public/boot.js  applies saved display settings before first paint
   e2e             Playwright tests (desktop and phone layouts)
 scripts           Export-QueryStorePlans.ps1: top Query Store plans by CPU into .\results
 ```

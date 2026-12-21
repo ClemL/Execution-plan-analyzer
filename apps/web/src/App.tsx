@@ -1,5 +1,6 @@
 import { findingsToMarkdown, indexNodes, type AnalysisResult, type Finding, type PlanModel } from "@epa/engine";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DisplaySettings } from "./components/DisplaySettings";
 import { ExportMenu, type ExportScope } from "./components/ExportMenu";
 import { FindingsPanel } from "./components/FindingsPanel";
 import { GlossaryProvider } from "./components/Glossary";
@@ -9,7 +10,7 @@ import { PlanTree } from "./components/PlanTree";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { StatementHeader } from "./components/StatementHeader";
 import { PlanWorker } from "./planWorker";
-import { STANDARD, ariaShortcuts, shortcutLabel, withHotkey, type Binding, type ShortcutItem } from "./lib/hotkeys";
+import { STANDARD, shortcutLabel, withHotkey, type Binding, type ShortcutItem } from "./lib/hotkeys";
 import { useHotkeys } from "./useHotkeys";
 import { baseName, copyText, downloadText, fmtSize, SEVERITY_ORDER, stamp } from "./util";
 
@@ -242,8 +243,8 @@ export default function App() {
       case "previous":
         return loaded ? stepFinding(action === "next" ? 1 : -1) : false;
       case "close":
-        // A menu or dialog of its own (Export) closes itself first.
-        if (!drawerOpen || document.querySelector(".export-menu")) return false;
+        // A menu or dialog of its own (Export, Display settings) closes itself first.
+        if (!drawerOpen || document.querySelector(".export-menu, .display-menu")) return false;
         setDrawerOpen(false);
         return true;
     }
@@ -263,15 +264,6 @@ export default function App() {
             Local only
           </span>
           <div className="spacer" />
-          <button
-            className="btn icon"
-            aria-label="Keyboard shortcuts"
-            aria-keyshortcuts={ariaShortcuts(STANDARD.help.keys)}
-            title="Keyboard shortcuts (? or F1)"
-            onClick={() => setShortcutsOpen(true)}
-          >
-            <span aria-hidden="true">⌨</span>
-          </button>
           {loaded && stmtId !== undefined && (
             <>
               <span className="timing muted" title="Parse and analysis time in the worker">
@@ -296,6 +288,7 @@ export default function App() {
               </button>
             </>
           )}
+          <DisplaySettings onShortcuts={() => setShortcutsOpen(true)} />
         </header>
 
         <input
