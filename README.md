@@ -4,6 +4,11 @@ A browser-based tool that reads a SQL Server execution plan (`.sqlplan` / ShowPl
 
 This is **V1** of the spec: one plan in, ranked findings out.
 
+**New here?** [Getting started](docs/getting-started.md) walks through your first plan.
+[Features](docs/features.md) is a tour of the findings, the tree and the exports, with pictures.
+
+![A plan with two High findings beside the plan tree](docs/images/plan.png)
+
 | V1 scope item | Status |
 |---|---|
 | Paste, file drop or file picker (UTF-8 and SSMS's UTF-16 files) | Done |
@@ -65,6 +70,9 @@ Browser tests run against the production build, served by `vite preview` with th
 npm run e2e
 ```
 
+`npm run docs:images` retakes the screenshots and GIFs in `docs/images` from the production build (`docs/capture`,
+run by `apps/web/playwright.docs.config.ts`; the GIFs need ffmpeg on the PATH, `winget install Gyan.FFmpeg`).
+
 ## Deploy to Vercel
 
 `apps/web/vercel.json` sets the install and build commands, the output folder (`dist`) and a strict Content-Security-Policy (`connect-src 'self'`), so the deployed page cannot send plan data to another origin. In the Vercel project, set **Root Directory** to `apps/web` (Vercel reads `vercel.json` only from the Root Directory, and installs the npm workspace from the repository root). Or from a terminal in `apps/web`:
@@ -88,6 +96,7 @@ apps/web          Vite + React single-page app; worker.ts runs the engine off th
   public/boot.js  applies saved display settings before first paint
   e2e             Playwright tests (desktop and phone layouts)
 scripts           Export-QueryStorePlans.ps1: top Query Store plans by CPU into .\results
+docs              getting-started.md and features.md; images/ (their pictures) and capture/ (the scripts that take them)
 ```
 
 ## Rule catalog (V1 defaults)
