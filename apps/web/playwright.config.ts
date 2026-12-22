@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Runs against the production build served by `vite preview` with the vercel.json headers.
+// Runs against the production build served by `vite preview` with the apps/web/vercel.json headers.
 // Build first: `npm run build`, then `npm run e2e`.
 export default defineConfig({
   testDir: "e2e",

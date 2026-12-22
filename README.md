@@ -59,7 +59,7 @@ npm test
 npm run build
 ```
 
-Browser tests run against the production build, served by `vite preview` with the `vercel.json` headers. Each test fails on a console error, an uncaught exception, a CSP violation or any request to another origin. First run only: `npx playwright install chromium` in `apps/web`.
+Browser tests run against the production build, served by `vite preview` with the `apps/web/vercel.json` headers. Each test fails on a console error, an uncaught exception, a CSP violation or any request to another origin. First run only: `npx playwright install chromium` in `apps/web`.
 
 ```bash
 npm run e2e
@@ -67,7 +67,7 @@ npm run e2e
 
 ## Deploy to Vercel
 
-`vercel.json` at the repository root sets the install and build commands, the output folder (`apps/web/dist`) and a strict Content-Security-Policy (`connect-src 'self'`), so the deployed page cannot send plan data to another origin. Import the repository in Vercel with the root directory left at `/`, or from a terminal:
+`apps/web/vercel.json` sets the install and build commands, the output folder (`dist`) and a strict Content-Security-Policy (`connect-src 'self'`), so the deployed page cannot send plan data to another origin. In the Vercel project, set **Root Directory** to `apps/web` (Vercel reads `vercel.json` only from the Root Directory, and installs the npm workspace from the repository root). Or from a terminal in `apps/web`:
 
 ```bash
 npx vercel --prod

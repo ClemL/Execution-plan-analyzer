@@ -7,12 +7,12 @@ interface VercelJson {
 }
 
 /**
- * `vite preview` serves the same security headers as production (vercel.json), so the browser
+ * `vite preview` serves the same security headers as production (apps/web/vercel.json), so the browser
  * tests fail if a change needs a resource the Content-Security-Policy blocks.
  * Read only for preview: Vercel's build container rewrites vercel.json, so `vite build` must not depend on it.
  */
 function productionHeaders(): Record<string, string> {
-  const vercel = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")) as VercelJson;
+  const vercel = JSON.parse(readFileSync(new URL("./vercel.json", import.meta.url), "utf8")) as VercelJson;
   const headers = (vercel.headers ?? []).flatMap((h) => h.headers);
   if (!headers.some((h) => h.key === "Content-Security-Policy")) {
     throw new Error("vercel.json has no Content-Security-Policy header; preview would not match production.");

@@ -104,7 +104,7 @@ test("uploading a file analyzes it", async ({ page }) => {
 
 test("preview serves the production security headers from vercel.json", async ({ request }) => {
   const res = await request.get("/");
-  const vercel = JSON.parse(readFileSync(new URL("../../../vercel.json", import.meta.url), "utf8")) as {
+  const vercel = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")) as {
     headers: { headers: { key: string; value: string }[] }[];
   };
   for (const h of vercel.headers.flatMap((x) => x.headers)) expect(res.headers()[h.key.toLowerCase()]).toBe(h.value);
