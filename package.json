@@ -19,6 +19,7 @@
     "typecheck": "npm run typecheck -w @epa/engine && npm run typecheck -w @epa/web",
     "redact": "npm run redact -w @epa/engine --",
     "corpus": "npm run corpus -w @epa/engine --",
-    "e2e": "npm run e2e -w @epa/web"
+    "e2e": "npm run e2e -w @epa/web",
+    "docs:images": "npm run docs:images -w @epa/web"
   }
 }
