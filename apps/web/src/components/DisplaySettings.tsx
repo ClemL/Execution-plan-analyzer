@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  BUTTON_SIZES,
   DEFAULTS,
   DENSITIES,
   TEXT_SIZES,
@@ -21,9 +22,9 @@ function screenText(): string {
 }
 
 /**
- * The gear every one of the owner's apps puts in its header: Theme, Density, Text size, This screen,
- * Keyboard shortcuts and Reset, in that order. A setting applies at once and leaves the menu open;
- * Escape, the gear or a press outside closes it.
+ * The gear every one of the owner's apps puts in its header: Theme, Density, Text size, Button size,
+ * This screen, Keyboard shortcuts and Reset, in that order. A setting applies at once and leaves the
+ * menu open; Escape, the gear or a press outside closes it.
  */
 export function DisplaySettings({ onShortcuts }: Props) {
   const [open, setOpen] = useState(false);
@@ -96,7 +97,7 @@ export function DisplaySettings({ onShortcuts }: Props) {
         aria-label="Display settings"
         aria-expanded={open}
         aria-haspopup="dialog"
-        title="Theme, density, text size, this screen and the keyboard shortcuts"
+        title="Theme, density, text size, button size, this screen and the keyboard shortcuts"
         onClick={() => setOpen((v) => !v)}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -114,6 +115,7 @@ export function DisplaySettings({ onShortcuts }: Props) {
           {group("Theme", THEMES, display.theme, (theme) => choose({ theme }))}
           {group("Density", DENSITIES, display.density, (density) => choose({ density }))}
           {group("Text size", TEXT_SIZES.map((t) => ({ id: t, label: `${t}%` })), display.text, (text) => choose({ text }))}
+          {group("Button size", BUTTON_SIZES, display.buttons, (buttons) => choose({ buttons }))}
           <div className="display-group">
             <div className="display-legend">This screen</div>
             <p className="small muted" data-testid="screen-size">{screen}</p>

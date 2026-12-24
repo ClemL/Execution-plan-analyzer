@@ -1,7 +1,7 @@
 /**
- * Display settings: the theme, density and text size every one of the owner's apps offers, with the
- * same ids, labels and order. public/boot.js applies the saved choices before first paint from the
- * same keys; keep its lists in step with these (test/display.test.ts checks).
+ * Display settings: the theme, density, text size and button size every one of the owner's apps
+ * offers, with the same ids, labels and order. public/boot.js applies the saved choices before first
+ * paint from the same keys; keep its lists in step with these (test/display.test.ts checks).
  */
 export const THEMES = [
   { id: "system", label: "System", tip: "Light or dark, following the device setting" },
@@ -16,26 +16,45 @@ export const DENSITIES = [
   { id: "cozy", label: "Cozy" },
 ] as const;
 export const TEXT_SIZES = ["75", "90", "100", "115", "130"] as const;
+/**
+ * How tall buttons and controls are. Auto leaves it to density and the pointer, which on a touch
+ * screen means 44px; Medium and Small trade that finger-sized target for more on screen. Small stays
+ * at 24px, the least WCAG 2.2 allows (2.5.8, AA). Set as `data-buttons` on <html> before first paint.
+ */
+export const BUTTON_SIZES = [
+  { id: "auto", label: "Auto", tip: "Set by density and the screen: 44px tall on a touch screen" },
+  { id: "medium", label: "Medium", tip: "No taller than about 32px, even on a touch screen or at Cozy" },
+  { id: "small", label: "Small", tip: "About 24px tall, the smallest target the accessibility guidelines allow" },
+] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];
 export type DensityId = (typeof DENSITIES)[number]["id"];
 export type TextSizeId = (typeof TEXT_SIZES)[number];
+export type ButtonSizeId = (typeof BUTTON_SIZES)[number]["id"];
 
 export const DEFAULT_THEME: ThemeId = "system";
 export const DEFAULT_DENSITY: DensityId = "normal";
 export const DEFAULT_TEXT_SIZE: TextSizeId = "100";
+export const DEFAULT_BUTTON_SIZE: ButtonSizeId = "auto";
 
 export const THEME_KEY = "epa:theme";
 export const DENSITY_KEY = "epa:density";
 export const TEXT_SIZE_KEY = "epa:text-size";
+export const BUTTON_SIZE_KEY = "epa:button-size";
 
 export interface Display {
   theme: ThemeId;
   density: DensityId;
   text: TextSizeId;
+  buttons: ButtonSizeId;
 }
 
-export const DEFAULTS: Display = { theme: DEFAULT_THEME, density: DEFAULT_DENSITY, text: DEFAULT_TEXT_SIZE };
+export const DEFAULTS: Display = {
+  theme: DEFAULT_THEME,
+  density: DEFAULT_DENSITY,
+  text: DEFAULT_TEXT_SIZE,
+  buttons: DEFAULT_BUTTON_SIZE,
+};
 
 function read(key: string): string | null {
   try {
@@ -63,6 +82,7 @@ export function loadDisplay(): Display {
     theme: pick(read(THEME_KEY), THEMES.map((t) => t.id), DEFAULT_THEME),
     density: pick(read(DENSITY_KEY), DENSITIES.map((d) => d.id), DEFAULT_DENSITY),
     text: pick(read(TEXT_SIZE_KEY), TEXT_SIZES, DEFAULT_TEXT_SIZE),
+    buttons: pick(read(BUTTON_SIZE_KEY), BUTTON_SIZES.map((b) => b.id), DEFAULT_BUTTON_SIZE),
   };
 }
 
@@ -76,7 +96,9 @@ export function applyDisplay(display: Display): void {
   set("data-theme", display.theme, DEFAULT_THEME);
   set("data-density", display.density, DEFAULT_DENSITY);
   set("data-text", display.text, DEFAULT_TEXT_SIZE);
+  set("data-buttons", display.buttons, DEFAULT_BUTTON_SIZE);
   write(THEME_KEY, display.theme, DEFAULT_THEME);
   write(DENSITY_KEY, display.density, DEFAULT_DENSITY);
   write(TEXT_SIZE_KEY, display.text, DEFAULT_TEXT_SIZE);
+  write(BUTTON_SIZE_KEY, display.buttons, DEFAULT_BUTTON_SIZE);
 }

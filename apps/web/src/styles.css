@@ -2,7 +2,7 @@
  * Themes, the five every one of the owner's apps offers: System (no attribute: Light or Dark by the
  * device), Light, Dark, OLED and High contrast. Surfaces, text, accent and the severity colours come
  * from palette.css, identical in all seven repositories; never change one here for this app alone.
- * public/boot.js sets data-theme, data-density and data-text before first paint.
+ * public/boot.js sets data-theme, data-density, data-text and data-buttons before first paint.
  *
  * Every font size is calc(<n>px * var(--text-scale)) and every padding calc(<n>px * var(--density)),
  * so Text size and Density reach them. The plan tree's SVG text keeps its size: its boxes are laid out
@@ -401,3 +401,15 @@ kbd { font-family: var(--mono); font-size: calc(11px * var(--text-scale)); color
 .seg { display: flex; flex-wrap: wrap; gap: 4px; }
 .seg .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .display-menu .btn.wide { margin: 4px 0; text-align: left; }
+
+/* Touch targets and Button size (Display settings → Button size).
+ * Auto leaves density alone on a mouse and keeps buttons and selects at 44px on a touch screen.
+ * Medium caps what touch or Cozy makes taller than 32px; Small brings buttons and controls to 24px,
+ * WCAG 2.2's minimum target (2.5.8, AA), at any density or pointer. These sit last so they outrank
+ * every density and coarse-pointer rule. */
+@media (hover: none), (pointer: coarse) {
+  .btn, .stmt-picker select { min-height: 44px; }
+  :root[data-buttons="medium"] :is(.btn, .stmt-picker select) { min-height: 32px; padding-block: 4px; }
+}
+:root[data-buttons="medium"][data-density="cozy"] :is(.btn, .stmt-picker select) { min-height: 32px; padding-block: 4px; }
+:root[data-buttons="small"] :is(.btn, .stmt-picker select) { min-height: 24px; padding-block: 1px; line-height: 1.25; }
