@@ -10,7 +10,7 @@ const SCREENS = [
 const bg = (page: import("@playwright/test").Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 const menu = (page: import("@playwright/test").Page) => page.getByRole("dialog", { name: "Display settings" });
 
-test("the gear sets theme, density and text size at once, keeps them for the next visit, and Reset clears them", async ({ page }) => {
+test("the gear sets theme, density, text size and button size at once, keeps them for the next visit, and Reset clears them", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   // System on a light device: the shared Light.
@@ -19,6 +19,9 @@ test("the gear sets theme, density and text size at once, keeps them for the nex
   const themes = menu(page).getByRole("group", { name: "Theme" });
   await expect(themes.getByRole("button")).toHaveText(["System", "Light", "Dark", "OLED", "High contrast"]);
   await expect(themes.getByRole("button", { name: "System" })).toHaveAttribute("aria-pressed", "true");
+  const buttons = menu(page).getByRole("group", { name: "Button size" });
+  await expect(buttons.getByRole("button")).toHaveText(["Auto", "Medium", "Small"]);
+  await expect(buttons.getByRole("button", { name: "Auto" })).toHaveAttribute("aria-pressed", "true");
 
   for (const [name, id, colour] of [
     ["Dark", "dark", "rgb(16, 18, 22)"],
@@ -32,6 +35,19 @@ test("the gear sets theme, density and text size at once, keeps them for the nex
   }
   await themes.getByRole("button", { name: "Dark", exact: true }).click();
   await menu(page).getByRole("group", { name: "Density" }).getByRole("button", { name: "Cozy" }).click();
+  // Cozy makes full-size buttons taller than 32px; Medium caps them to 32px.
+  const resetBtn = menu(page).getByRole("button", { name: "Reset display settings" });
+  const cozyHeight = await resetBtn.evaluate((el) => el.getBoundingClientRect().height);
+  expect(cozyHeight).toBeGreaterThan(34);
+  await buttons.getByRole("button", { name: "Medium" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-buttons", "medium");
+  const mediumHeight = await resetBtn.evaluate((el) => el.getBoundingClientRect().height);
+  expect(mediumHeight).toBeLessThanOrEqual(33);
+  await buttons.getByRole("button", { name: "Small" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-buttons", "small");
+  const smallHeight = await resetBtn.evaluate((el) => el.getBoundingClientRect().height);
+  expect(smallHeight).toBeGreaterThanOrEqual(24);
+  expect(smallHeight).toBeLessThan(28);
   await menu(page).getByRole("group", { name: "Text size" }).getByRole("button", { name: "130%" }).click();
   // Settings leave the menu open.
   await expect(menu(page)).toBeVisible();
@@ -48,12 +64,13 @@ test("the gear sets theme, density and text size at once, keeps them for the nex
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).toHaveAttribute("data-density", "cozy");
   await expect(page.locator("html")).toHaveAttribute("data-text", "130");
+  await expect(page.locator("html")).toHaveAttribute("data-buttons", "small");
   await page.unrouteAll({ behavior: "ignoreErrors" });
   await page.waitForLoadState("load");
 
   await page.getByRole("button", { name: "Display settings" }).click();
   await menu(page).getByRole("button", { name: "Reset display settings" }).click();
-  for (const a of ["data-theme", "data-density", "data-text"]) await expect(page.locator("html")).not.toHaveAttribute(a, /.+/);
+  for (const a of ["data-theme", "data-density", "data-text", "data-buttons"]) await expect(page.locator("html")).not.toHaveAttribute(a, /.+/);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("epa:")))).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(menu(page)).toHaveCount(0);
@@ -66,6 +83,47 @@ test("System follows the device between Light and Dark", async ({ page }) => {
   expect(await bg(page)).toBe("rgb(16, 18, 22)");
   await page.emulateMedia({ colorScheme: "light" });
   expect(await bg(page)).toBe("rgb(246, 247, 249)");
+});
+
+test.describe("on a touch screen", () => {
+  // The OnePlus Open folded, where Auto's 44px floor applies.
+  test.use({ viewport: { width: 425, height: 946 }, hasTouch: true, isMobile: true });
+
+  test("Button size shortens buttons below 44px, persists before the bundle runs, and Reset restores 44px", async ({ page }) => {
+    await page.goto("/");
+    const gear = page.getByRole("button", { name: "Display settings", exact: true });
+    expect(await gear.evaluate((el) => el.getBoundingClientRect().height)).toBe(44);
+
+    await gear.click();
+    const group = menu(page).getByRole("group", { name: "Button size" });
+    await expect(group.getByRole("button", { name: "Auto" })).toHaveAttribute("aria-pressed", "true");
+    await group.getByRole("button", { name: "Medium" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-buttons", "medium");
+    expect(await group.getByRole("button", { name: "Medium" }).evaluate((el) => el.getBoundingClientRect().height)).toBe(32);
+
+    await group.getByRole("button", { name: "Small" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-buttons", "small");
+    const small = await group.getByRole("button", { name: "Small" }).evaluate((el) => el.getBoundingClientRect().height);
+    expect(small).toBeGreaterThanOrEqual(24);
+    expect(small).toBeLessThan(28);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+    await page.route("**/assets/*.js", async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    });
+    await page.reload({ waitUntil: "commit" });
+    await page.waitForSelector("html[data-buttons]");
+    await expect(page.locator("html")).toHaveAttribute("data-buttons", "small");
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await page.waitForLoadState("load");
+
+    await gear.click();
+    await menu(page).getByRole("button", { name: "Reset display settings" }).click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-buttons", /.+/);
+    expect(await page.evaluate(() => localStorage.getItem("epa:button-size"))).toBeNull();
+    expect(await gear.evaluate((el) => el.getBoundingClientRect().height)).toBe(44);
+  });
 });
 
 for (const screen of SCREENS) {

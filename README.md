@@ -39,12 +39,12 @@ in its tooltip.
 
 The header's gear holds what every one of the owner's apps offers, in the same order and with the same ids:
 **Theme** (System, the default, follows the device's light or dark mode; Light; Dark; OLED, true black for AMOLED
-screens; High contrast, 7:1 or better), **Density** (Compact, Normal, Cozy), **Text size** (75% to 130%), **This
-screen** (the window's size in CSS pixels), **Keyboard shortcuts** and **Reset display settings**. Choices are kept in
-this browser (`epa:theme`, `epa:density`, `epa:text-size`) and applied before first paint by `public/boot.js`, a file
-because the Content-Security-Policy blocks inline scripts. The themes' colours and the fonts (Segoe UI Variable,
-Cascadia Code) come from `apps/web/src/palette.css`, identical in all seven repos. The plan tree's labels keep their
-size, since Zoom enlarges them.
+screens; High contrast, 7:1 or better), **Density** (Compact, Normal, Cozy), **Text size** (75% to 130%), **Button
+size** (Auto, Medium, Small), **This screen** (the window's size in CSS pixels), **Keyboard shortcuts** and **Reset
+display settings**. Choices are kept in this browser (`epa:theme`, `epa:density`, `epa:text-size`, `epa:button-size`)
+and applied before first paint by `public/boot.js`, a file because the Content-Security-Policy blocks inline scripts.
+The themes' colours and the fonts (Segoe UI Variable, Cascadia Code) come from `apps/web/src/palette.css`, identical
+in all seven repos. The plan tree's labels keep their size, since Zoom enlarges them.
 
 ## Run it
 
