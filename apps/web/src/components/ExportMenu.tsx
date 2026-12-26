@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useBackToClose } from "../backToClose";
 import { STANDARD, ariaShortcuts, shortcutLabel, withHotkey } from "../lib/hotkeys";
 import type { PlanWorker } from "../planWorker";
 import { baseName, downloadText, stamp } from "../util";
@@ -23,6 +24,7 @@ export function ExportMenu({ name, worker, scope, onScope, includeValues, onIncl
   const [rename, setRename] = useState(false);
   const [status, setStatus] = useState<string>("");
   const ref = useRef<HTMLDivElement>(null);
+  useBackToClose(open, () => setOpen(false));
 
   useEffect(() => {
     if (!open) return;

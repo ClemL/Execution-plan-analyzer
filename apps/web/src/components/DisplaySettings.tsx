@@ -3,15 +3,19 @@ import {
   BUTTON_SIZES,
   DEFAULTS,
   DENSITIES,
+  HEADERS,
   TEXT_SIZES,
   THEMES,
-  applyDisplay,
-  loadDisplay,
   type Display,
 } from "../lib/display";
 import { STANDARD, allKeysLabel, ariaShortcuts } from "../lib/hotkeys";
 
 interface Props {
+  /** The settings and the open state live in the page, which the command palette also changes. */
+  display: Display;
+  onDisplay(next: Display): void;
+  open: boolean;
+  onOpen(open: boolean): void;
   /** Opens the Keyboard shortcuts dialog, as ? and F1 do. */
   onShortcuts(): void;
 }
@@ -22,13 +26,11 @@ function screenText(): string {
 }
 
 /**
- * The gear every one of the owner's apps puts in its header: Theme, Density, Text size, Button size,
+ * The gear every one of the owner's apps puts in its header: Theme, Header, Density, Text size, Button size,
  * This screen, Keyboard shortcuts and Reset, in that order. A setting applies at once and leaves the
  * menu open; Escape, the gear or a press outside closes it.
  */
-export function DisplaySettings({ onShortcuts }: Props) {
-  const [open, setOpen] = useState(false);
-  const [display, setDisplay] = useState<Display>(loadDisplay);
+export function DisplaySettings({ display, onDisplay, open, onOpen: setOpen, onShortcuts }: Props) {
   const [screen, setScreen] = useState(screenText);
   const [place, setPlace] = useState<{ top: number; left: number }>({ top: 0, left: 8 });
   const ref = useRef<HTMLDivElement>(null);
@@ -41,7 +43,7 @@ export function DisplaySettings({ onShortcuts }: Props) {
     const placeMenu = () => {
       const r = gear.current?.getBoundingClientRect();
       if (!r) return;
-      const width = Math.min(340, window.innerWidth - 16);
+      const width = Math.min(400, window.innerWidth - 16);
       const left = Math.min(Math.max(8, r.right - width), window.innerWidth - width - 8);
       setPlace({ top: Math.round(r.bottom + 6), left: Math.round(left) });
     };
@@ -65,13 +67,9 @@ export function DisplaySettings({ onShortcuts }: Props) {
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
     };
-  }, [open]);
+  }, [open, setOpen]);
 
-  const choose = (next: Partial<Display>) => {
-    const value = { ...display, ...next };
-    setDisplay(value);
-    applyDisplay(value);
-  };
+  const choose = (next: Partial<Display>) => onDisplay({ ...display, ...next });
 
   const group = <T extends string>(label: string, items: readonly { id: T; label: string; tip?: string }[], current: T, set: (id: T) => void) => {
     const id = `display-${label.toLowerCase().replace(/\W+/g, "-")}`;
@@ -97,8 +95,8 @@ export function DisplaySettings({ onShortcuts }: Props) {
         aria-label="Display settings"
         aria-expanded={open}
         aria-haspopup="dialog"
-        title="Theme, density, text size, button size, this screen and the keyboard shortcuts"
-        onClick={() => setOpen((v) => !v)}
+        title="Theme, header, density, text size, button size, this screen and the keyboard shortcuts"
+        onClick={() => setOpen(!open)}
       >
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
           <path
@@ -113,6 +111,7 @@ export function DisplaySettings({ onShortcuts }: Props) {
       {open && (
         <div className="display-menu" role="dialog" aria-label="Display settings" style={{ top: place.top, left: place.left }}>
           {group("Theme", THEMES, display.theme, (theme) => choose({ theme }))}
+          {group("Header", HEADERS, display.header, (header) => choose({ header }))}
           {group("Density", DENSITIES, display.density, (density) => choose({ density }))}
           {group("Text size", TEXT_SIZES.map((t) => ({ id: t, label: `${t}%` })), display.text, (text) => choose({ text }))}
           {group("Button size", BUTTON_SIZES, display.buttons, (buttons) => choose({ buttons }))}

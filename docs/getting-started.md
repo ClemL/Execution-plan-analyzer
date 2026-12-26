@@ -26,6 +26,14 @@ The plan is parsed in your browser. It is never uploaded.
 
 ### Run it locally
 
+On a new Windows PC, this installs Git and Node.js if they are missing, then the packages, and starts the app:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -Run
+```
+
+With Node.js 22 or later already installed:
+
 ```powershell
 npm ci
 npm run dev     # http://localhost:5173
@@ -98,6 +106,7 @@ columns to T1, C1, so you can send it to someone outside your team.
   parameter sniffing, thread skew); on an estimated plan the app says which ones it skipped.
 - **Hover a term** with a dotted underline for a plain-language explanation.
 - **Batches**: a plan with several statements gets a statement picker above the header.
+- **Ctrl+K** finds any action by name.
 - **Press F1** (or `?`) for the keyboard shortcuts.
 
 ## Common questions

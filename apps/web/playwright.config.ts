@@ -12,6 +12,8 @@ export default defineConfig({
     baseURL: "http://localhost:4173",
     trace: "off",
     acceptDownloads: true,
+    // For a Chromium outside Playwright's own store, as in the docs config.
+    launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testIgnore: /narrow/ },

@@ -1,5 +1,7 @@
 import { findingsToMarkdown, indexNodes, type AnalysisResult, type Finding, type PlanModel } from "@epa/engine";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useBackToClose } from "./backToClose";
+import { CommandPalette, PaletteButton } from "./components/CommandPalette";
 import { DisplaySettings } from "./components/DisplaySettings";
 import { ExportMenu, type ExportScope } from "./components/ExportMenu";
 import { FindingsPanel } from "./components/FindingsPanel";
@@ -10,14 +12,18 @@ import { PlanTree } from "./components/PlanTree";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { StatementHeader } from "./components/StatementHeader";
 import { PlanWorker } from "./planWorker";
+import type { Command } from "./lib/commands";
+import { DENSITIES, HEADERS, TEXT_SIZES, THEMES, applyDisplay, loadDisplay, type Display } from "./lib/display";
 import { STANDARD, shortcutLabel, withHotkey, type Binding, type ShortcutItem } from "./lib/hotkeys";
+import { SAMPLES } from "./samples";
 import { useHotkeys } from "./useHotkeys";
 import { baseName, copyText, downloadText, fmtSize, SEVERITY_ORDER, stamp } from "./util";
 
-type Action = "help" | "open" | "save" | "copy" | "next" | "previous" | "close";
+type Action = "palette" | "help" | "open" | "save" | "copy" | "next" | "previous" | "close";
 
 /** The page's keys: the standard ones the owner's other apps give the same jobs (lib/hotkeys.ts). */
 const KEYS: readonly Binding<Action>[] = [
+  { action: "palette", ...STANDARD.palette },
   { action: "help", ...STANDARD.help },
   { action: "open", ...STANDARD.open },
   { action: "save", ...STANDARD.save },
@@ -28,7 +34,7 @@ const KEYS: readonly Binding<Action>[] = [
   { action: "close", ...STANDARD.close, dialog: true },
 ];
 
-/** What Keyboard shortcuts lists, beside its Everywhere section: every binding above but help and close. */
+/** What Keyboard shortcuts lists, beside its Everywhere section: every binding above but the palette, help and close. */
 const SHORTCUTS: ShortcutItem[] = [
   { group: "Plan", label: "Open a plan file", hotkey: shortcutLabel(STANDARD.open.keys) },
   { group: "Plan", label: "Analyze a plan on the clipboard, outside a text box", hotkey: "Ctrl+V" },
@@ -88,6 +94,9 @@ export default function App() {
   const [treeOpenNarrow, setTreeOpenNarrow] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [displayOpen, setDisplayOpen] = useState(false);
+  const [display, setDisplay] = useState<Display>(loadDisplay);
   // The finding last chosen, by its place in the statement's list, for j and k.
   const [findingIndex, setFindingIndex] = useState<number | null>(null);
   const [exportScope, setExportScope] = useState<ExportScope>("statement");
@@ -96,6 +105,15 @@ export default function App() {
   const noteTimer = useRef<number | undefined>(undefined);
   const fileRef = useRef<HTMLInputElement>(null);
   const narrow = useNarrow();
+  const changeDisplay = (next: Display) => {
+    setDisplay(next);
+    applyDisplay(next);
+  };
+  // Back closes what is open instead of leaving the page, which would lose the plan.
+  useBackToClose(shortcutsOpen, () => setShortcutsOpen(false));
+  useBackToClose(paletteOpen, () => setPaletteOpen(false));
+  useBackToClose(displayOpen, () => setDisplayOpen(false));
+  useBackToClose(narrow && drawerOpen, () => setDrawerOpen(false));
 
   const accept = useCallback((res: Awaited<ReturnType<PlanWorker["analyzeText"]>>, name: string) => {
     setBusy(null);
@@ -224,6 +242,9 @@ export default function App() {
 
   useHotkeys(KEYS, (action) => {
     switch (action) {
+      case "palette":
+        setPaletteOpen(true);
+        return true;
       case "help":
         setShortcutsOpen(true);
         return true;
@@ -250,11 +271,64 @@ export default function App() {
     }
   });
 
+  const chooseStatement = (id: number) => {
+    setStmtId(id);
+    setSelectedNode(null);
+    setFindingIndex(null);
+    setDrawerOpen(false);
+  };
+  const startOver = () => {
+    setLoaded(null);
+    setError(null);
+  };
+
+  /** Everything the palette runs, built from the handlers the buttons and keys call. */
+  const commands = (): Command[] => {
+    const on = (current: boolean, label: string) => (current ? `${label} (on)` : label);
+    const list: Command[] = [{ id: "open", group: "Plan", label: "Open a plan file…", hotkey: shortcutLabel(STANDARD.open.keys), run: () => fileRef.current?.click() }];
+    if (loaded) {
+      list.push(
+        { id: "copy", group: "Findings", label: "Copy as Markdown", hotkey: shortcutLabel(STANDARD.copy.keys), run: () => void copyFindings().then((ok) => say(ok ? "Findings copied as Markdown" : "Copy failed; use Export → Download .md")) },
+        { id: "save", group: "Findings", label: "Download as Markdown", hotkey: shortcutLabel(STANDARD.save.keys), run: downloadFindings },
+        { id: "next", group: "Findings", label: "Next finding", hotkey: shortcutLabel(STANDARD.next.keys), disabled: !stmtFindings.length, run: () => void stepFinding(1) },
+        { id: "previous", group: "Findings", label: "Previous finding", hotkey: shortcutLabel(STANDARD.previous.keys), disabled: !stmtFindings.length, run: () => void stepFinding(-1) },
+        { id: "scope-statement", group: "Export", label: on(exportScope === "statement", "This statement's findings"), run: () => setExportScope("statement") },
+        { id: "scope-all", group: "Export", label: on(exportScope === "all", "All statements' findings"), run: () => setExportScope("all") },
+        { id: "values", group: "Export", label: on(includeValues, "Include literal and parameter values"), run: () => setIncludeValues((v) => !v) },
+        { id: "start-over", group: "Plan", label: "Close this plan and open another", run: startOver },
+        ...loaded.plan.statements
+          .filter((s) => s.hasPlan && s.statementId !== stmtId)
+          .map((s) => ({ id: `statement-${s.statementId}`, group: "Statement", label: `${s.statementId}: ${s.text.replace(/\s+/g, " ").trim().slice(0, 90)}`, run: () => chooseStatement(s.statementId) })),
+      );
+    }
+    list.push(
+      ...SAMPLES.map((s) => ({ id: `sample-${s.file}`, group: "Sample", label: s.title, run: () => void s.load().then((xml) => loadText(xml, s.file)) })),
+      ...THEMES.map((t) => ({ id: `theme-${t.id}`, group: "Theme", label: on(display.theme === t.id, t.label), run: () => changeDisplay({ ...display, theme: t.id }) })),
+      ...HEADERS.map((h) => ({ id: `header-${h.id}`, group: "Header", label: on(display.header === h.id, h.label), run: () => changeDisplay({ ...display, header: h.id }) })),
+      ...DENSITIES.map((d) => ({ id: `density-${d.id}`, group: "Density", label: on(display.density === d.id, d.label), run: () => changeDisplay({ ...display, density: d.id }) })),
+      ...TEXT_SIZES.map((z) => ({ id: `text-${z}`, group: "Text size", label: on(display.text === z, `${z}%`), run: () => changeDisplay({ ...display, text: z }) })),
+      { id: "display", group: "Help", label: "Display settings…", run: () => setDisplayOpen(true) },
+      { id: "shortcuts", group: "Help", label: "Keyboard shortcuts…", hotkey: shortcutLabel(STANDARD.help.keys), run: () => setShortcutsOpen(true) },
+    );
+    return list;
+  };
+
   return (
     <GlossaryProvider>
       <div className="app">
+        <a
+          className="skip-link"
+          href="#content"
+          onClick={(e) => {
+            // Moves focus itself: following the hash would add a history entry for Back to spend.
+            e.preventDefault();
+            document.getElementById("content")?.focus();
+          }}
+        >
+          Skip to content
+        </a>
         <header className="appbar">
-          <button className="brand" onClick={() => { setLoaded(null); setError(null); }} aria-label="Start over">
+          <button className="brand" onClick={startOver} aria-label="Start over">
             <img src="/favicon.svg" alt="" width={22} height={22} />
             <span>Execution Plan Analyzer</span>
           </button>
@@ -263,6 +337,7 @@ export default function App() {
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
             Local only
           </span>
+          <PaletteButton onOpen={() => setPaletteOpen(true)} />
           <div className="spacer" />
           {loaded && stmtId !== undefined && (
             <>
@@ -282,13 +357,13 @@ export default function App() {
               <button
                 className="btn"
                 title="Back to the start page, to open, paste or choose another plan (Ctrl+O opens a file straight away)"
-                onClick={() => { setLoaded(null); setError(null); }}
+                onClick={startOver}
               >
                 Open another
               </button>
             </>
           )}
-          <DisplaySettings onShortcuts={() => setShortcutsOpen(true)} />
+          <DisplaySettings display={display} onDisplay={changeDisplay} open={displayOpen} onOpen={setDisplayOpen} onShortcuts={() => setShortcutsOpen(true)} />
         </header>
 
         <input
@@ -303,6 +378,7 @@ export default function App() {
             e.target.value = "";
           }}
         />
+        {paletteOpen && <CommandPalette commands={commands()} onClose={() => setPaletteOpen(false)} />}
         {shortcutsOpen && <ShortcutsDialog items={SHORTCUTS} onClose={() => setShortcutsOpen(false)} />}
         {note && (
           <div className="toast" role="status">
@@ -319,7 +395,7 @@ export default function App() {
         {!loaded || !stmt ? (
           <InputScreen onText={loadText} error={error} openTip={withHotkey("Choose a plan file on this device", STANDARD.open.keys)} onChoose={() => fileRef.current?.click()} />
         ) : (
-          <main className="analyzer">
+          <main className="analyzer" id="content" tabIndex={-1}>
             {error && (
               <div className="error-box" role="alert">
                 <strong>{error.message}</strong>
@@ -331,12 +407,7 @@ export default function App() {
               statements={loaded.plan.statements}
               stmt={stmt}
               findingsByStmt={findingsByStmt}
-              onSelect={(id) => {
-                setStmtId(id);
-                setSelectedNode(null);
-                setFindingIndex(null);
-                setDrawerOpen(false);
-              }}
+              onSelect={chooseStatement}
             />
             <div className="workspace">
               <FindingsPanel findings={stmtFindings} skipped={stmtSkipped} selectedNode={selectedNode} onSelect={selectFinding} />

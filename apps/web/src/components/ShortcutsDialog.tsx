@@ -38,6 +38,7 @@ export function ShortcutsDialog({ items, onClose }: Props) {
     {
       group: "Everywhere",
       items: [
+        { group: "Everywhere", label: "Search or run a command", hotkey: allKeysLabel(STANDARD.palette.keys) },
         { group: "Everywhere", label: "This list", hotkey: allKeysLabel(STANDARD.help.keys) },
         { group: "Everywhere", label: "Close a dialog, menu or the operator details", hotkey: "Esc" },
       ],

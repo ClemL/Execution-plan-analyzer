@@ -46,7 +46,7 @@ apps/web/
   test/          Vitest unit tests (display, hotkeys)
   e2e/           Playwright tests (app, display, shortcuts, narrow, fixtures)
   vercel.json    Vercel Root Directory config and production security headers
-scripts/         Export-QueryStorePlans.ps1
+scripts/         setup-windows.ps1 (tools and packages), Export-QueryStorePlans.ps1
 docs/            getting-started.md, features.md, images/, capture/ (Playwright doc screenshot scripts)
 ```
 
@@ -56,7 +56,7 @@ README's "Layout" and "Rule catalog" sections document the rules, deviations, an
 
 * **`packages/engine` is pure**: no DOM, no `window`, no network. It uses `saxes` (not `DOMParser`, which does not
   exist in Web Workers) so it runs unchanged in the worker, Node CLIs, and Vitest.
-* **Only display settings are stored**: `epa:theme`, `epa:density`, `epa:text-size`, and `epa:button-size` in
+* **Only display settings are stored**: `epa:theme`, `epa:header`, `epa:density`, `epa:text-size`, and `epa:button-size` in
   `localStorage`. Defaults are stored as no key at all so Reset leaves storage clean. Never store plan XML, SQL text,
   file names, or object names.
 * **Redaction is on by default**: Markdown export redacts literals and parameter values unless the user opts in;
@@ -69,8 +69,10 @@ README's "Layout" and "Rule catalog" sections document the rules, deviations, an
   system font stacks (no web fonts); `apps/web/src/styles.css` maps app variables onto them. Every font size is
   `calc(<n>px * var(--text-scale))` and spacing scales with `var(--density)`. Plan tree SVG text keeps fixed sizes
   because boxes are laid out in script and Zoom scales them.
+* **The look and menus follow md-notebook**: `apps/web/src/looks.css` and `chrome.css` are shared with the owner's other
+  apps (`.claude/rules/shared-files.md`). Every new button is also a command in the palette (`commands` in `App.tsx`).
 * **Shortcuts follow the shared standard** (`apps/web/src/lib/hotkeys.ts`, run by `useHotkeys` with `KEYS` in
-  `apps/web/src/App.tsx`). Take bindings from `STANDARD` (`?`/`F1`, `Ctrl+O`, `Ctrl+S`, `Ctrl+C`, `j`/`k`, `Esc`),
+  `apps/web/src/App.tsx`). Take bindings from `STANDARD` (`Ctrl+K`, `?`/`F1`, `Ctrl+O`, `Ctrl+S`, `Ctrl+C`, `j`/`k`, `Esc`),
   name each button's key in its `title` (`withHotkey`) and `aria-keyshortcuts` (`ariaShortcuts`), and list it in
   `SHORTCUTS` in `App.tsx` so `ShortcutsDialog` stays accurate.
 

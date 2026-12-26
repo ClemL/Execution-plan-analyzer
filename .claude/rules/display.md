@@ -18,7 +18,7 @@ paths:
   size (`data-buttons="medium"` caps touch/cozy buttons to 32px; `data-buttons="small"` brings buttons/controls to
   24px) sits at the end of `apps/web/src/styles.css` and must outrank every density and touch rule.
 * **Display settings are applied before first paint** by `apps/web/public/boot.js` (an external script because
-  production CSP sets `script-src 'self'` without `'unsafe-inline'`), reading `epa:theme`, `epa:density`,
+  production CSP sets `script-src 'self'` without `'unsafe-inline'`), reading `epa:theme`, `epa:header`, `epa:density`,
   `epa:text-size`, and `epa:button-size`. Changing how a setting is stored means updating `public/boot.js` and
   `apps/web/test/display.test.ts`.
 * **Light, Dark, OLED and High contrast take their colours from `apps/web/src/palette.css`**, shared verbatim with the
