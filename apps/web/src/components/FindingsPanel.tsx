@@ -7,10 +7,12 @@ interface Props {
   findings: Finding[];
   skipped: SkippedRule[];
   selectedNode: number | null;
+  /** While the page prints, every finding shows its explanation, evidence and fix. */
+  printing: boolean;
   onSelect(f: Finding): void;
 }
 
-export function FindingsPanel({ findings, skipped, selectedNode, onSelect }: Props) {
+export function FindingsPanel({ findings, skipped, selectedNode, printing, onSelect }: Props) {
   const counts = { high: 0, medium: 0, low: 0 };
   for (const f of findings) counts[f.severity]++;
   const skippedNames = [...new Set(skipped.map((s) => RULES_BY_ID[s.ruleId]?.name ?? s.ruleId))];
@@ -35,7 +37,7 @@ export function FindingsPanel({ findings, skipped, selectedNode, onSelect }: Pro
       )}
       <ol className="finding-list">
         {findings.map((f, i) => (
-          <FindingCard key={`${f.ruleId}-${f.nodeId}-${i}`} f={f} index={i + 1} active={selectedNode === f.nodeId} onSelect={() => onSelect(f)} />
+          <FindingCard key={`${f.ruleId}-${f.nodeId}-${i}`} f={f} index={i + 1} active={selectedNode === f.nodeId} printing={printing} onSelect={() => onSelect(f)} />
         ))}
       </ol>
       {skippedNames.length > 0 && (
@@ -47,8 +49,9 @@ export function FindingsPanel({ findings, skipped, selectedNode, onSelect }: Pro
   );
 }
 
-function FindingCard({ f, index, active, onSelect }: { f: Finding; index: number; active: boolean; onSelect(): void }) {
-  const [open, setOpen] = useState(index <= 2);
+function FindingCard({ f, index, active, printing, onSelect }: { f: Finding; index: number; active: boolean; printing: boolean; onSelect(): void }) {
+  const [expanded, setOpen] = useState(index <= 2);
+  const open = expanded || printing;
   const [copied, setCopied] = useState(false);
   const rule = RULES_BY_ID[f.ruleId];
   return (
@@ -68,7 +71,7 @@ function FindingCard({ f, index, active, onSelect }: { f: Finding; index: number
       {open && (
         <div className="finding-body">
           <p>{f.why}</p>
-          <details className="evidence">
+          <details className="evidence" open={printing || undefined}>
             <summary>Evidence from the plan XML</summary>
             <dl>
               {Object.entries(f.evidence).map(([k, v]) => (

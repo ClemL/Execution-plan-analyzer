@@ -12,7 +12,7 @@ export default defineConfig({
     baseURL: "http://localhost:4173",
     trace: "off",
     acceptDownloads: true,
-    // For a Chromium outside Playwright's own store, as in the docs config.
+    // A browser already on the machine, where Playwright's own cannot be downloaded.
     launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },
   projects: [

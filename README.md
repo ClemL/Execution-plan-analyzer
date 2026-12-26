@@ -30,34 +30,44 @@ This is **V1** of the spec: one plan in, ranked findings out.
 ## Keyboard shortcuts
 
 `?` or `F1` (or Display settings → Keyboard shortcuts) lists them. The keys follow the standard the owner's other apps share
-(`apps/web/src/lib/hotkeys.ts`, the same file as md-notebook's): `Ctrl+K`, `Ctrl+Shift+P` or `/` opens the command
-palette, which runs any action by name, `Ctrl+O` opens a plan file, `Ctrl+V` on the page
-analyzes a plan on the clipboard, `j` and `k` step through the findings, `Ctrl+C` copies and `Ctrl+S` downloads the
-findings as Markdown with the Export menu's choices, and `Esc` closes the operator details. Each button names its key
-in its tooltip.
+(`apps/web/src/lib/hotkeys.ts`, the same file as md-notebook's): `/`, `Ctrl+K` or `Ctrl+Shift+P` opens the search and
+commands box, `Ctrl+O` opens a plan file, `Ctrl+V` or `Ctrl+Shift+V` analyzes a plan on the clipboard, `j` and `k` step
+through the findings, `Ctrl+C` copies and `Ctrl+S` downloads the findings as Markdown with the Export menu's choices, and
+`Esc` closes whatever is open. Each button names its key in its tooltip.
+
+## Header, menus and search
+
+The header, menus, dialogs and footer are md-notebook's (`apps/web/src/shell/`). **Search or run a command** finds any
+action, and the open plan's findings, operators and statements, or a sample plan; a query that starts with `?` lists only
+the actions that have a key. The **⋯** menu holds the less common actions, **Print or save the findings as PDF** among them, which
+prints every finding with its evidence and fix. On Android, Back closes the open menu, dialog or operator sheet instead of
+leaving the page. The footer shows the version, and its newest changelog line opens the whole list.
 
 ## Display settings
 
 The header's gear holds what every one of the owner's apps offers, in the same order and with the same ids:
 **Theme** (System, the default, follows the device's light or dark mode; Light; Dark; OLED, true black for AMOLED
-screens; High contrast, 7:1 or better; then md-notebook's Terminal, Paper and Fluent), **Header** (Standard or
-Compact), **Density** (Compact, Normal, Cozy), **Text size** (75% to 130%), **Button
-size** (Auto, Medium, Small), **This screen** (the window's size in CSS pixels), **Keyboard shortcuts** and **Reset
-display settings**. Choices are kept in this browser (`epa:theme`, `epa:header`, `epa:density`, `epa:text-size`, `epa:button-size`)
-and applied before first paint by `public/boot.js`, a file because the Content-Security-Policy blocks inline scripts.
-The themes' colours and the fonts (Segoe UI Variable, Cascadia Code) come from `apps/web/src/palette.css`, identical
-in all seven repos. The plan tree's labels keep their size, since Zoom enlarges them.
+screens; High contrast, 7:1 or better; then md-notebook's Terminal, Paper and Fluent), **Header** (Standard, or Compact: one
+slim bar), **Density** (Compact, Normal, Cozy), **Text size** (75% to 130%), **Button size** (Auto, Medium, Small), the
+shortcut hints, **Install as an app**, **This screen** (the window's size in CSS pixels), **Keyboard shortcuts** and **Reset
+display settings**. Choices are kept in this browser (`epa:theme`, `epa:header`, `epa:density`, `epa:text-size`,
+`epa:button-size`, `epa:hints`) and applied before first paint by `public/boot.js`, a file because the
+Content-Security-Policy blocks inline scripts. The themes' colours and the fonts (Segoe UI Variable, Cascadia Code) come
+from `apps/web/src/palette.css`, identical in all of those repos. The plan tree's labels keep their size, since Zoom
+enlarges them.
 
 ## Run it
 
-On a new Windows PC, one script installs what is missing (Git and Node.js, with `winget`) and the npm packages:
+On a new Windows PC, one script installs what is missing (Git, Node.js) and the packages, then checks and starts the
+app. `-CheckOnly` reports what is missing and changes nothing, `-InstallOnly` skips the packages, and `-Browser` adds
+Chromium for the browser tests. It is safe to run again.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -Check -Run
 ```
 
-Add `-CheckOnly` to see what is missing without installing, `-Browser -Check` to download the test browser and run CI's
-checks, or `-Run` to start the app. It is a web app, so there is no installer. By hand:
+`scripts/Install-App.ps1` adds the deployed app (or `-Url "http://localhost:5173"`) to the Start menu in its own window.
+By hand, or on another system:
 
 ```bash
 npm ci
@@ -103,10 +113,12 @@ packages/engine   Parser, 15 rules, ranking, redaction, Markdown export, glossar
   bin/corpus.ts   npm run corpus -- add <plan> --note "..." (--expect a,b | --healthy) | report
 apps/web          Vite + React single-page app; worker.ts runs the engine off the main thread.
   src/lib         hotkeys.ts: the shortcut rules shared with the owner's other apps; display.ts: Display settings
+  src/shell       header menus, Display settings, palette, dialogs and footer, shared with blob-timeline
+  src/updates.txt the changelog
   src/palette.css the shared themes' colours and fonts, identical in the owner's other apps
   public/boot.js  applies saved display settings before first paint
   e2e             Playwright tests (desktop and phone layouts)
-scripts           Export-QueryStorePlans.ps1: top Query Store plans by CPU into .\results
+scripts           setup-windows.ps1: Windows setup; Install-App.ps1: Start menu shortcut; Export-QueryStorePlans.ps1: top Query Store plans by CPU into .\results
 docs              getting-started.md and features.md; images/ (their pictures) and capture/ (the scripts that take them)
 ```
 

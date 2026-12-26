@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterCommands, isPaletteKey, matchesAll, snippet, type Command } from "../src/lib/commands";
+import { filterCommands, isPaletteKey, matchesAll, snippet, type Command } from "../src/shell/commands";
 
 const cmd = (id: string, group: string, label: string): Command => ({ id, group, label, run: () => {} });
 const ALL = [

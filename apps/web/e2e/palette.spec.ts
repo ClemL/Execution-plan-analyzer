@@ -30,7 +30,7 @@ test("/, Ctrl+K and the header's box open the palette; it opens a sample and cha
   await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "paper");
   await page.getByRole("button", { name: "Display settings" }).click();
-  await expect(page.getByRole("button", { name: "Paper" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Paper", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("keys typed in the palette stay there; Next finding runs from it", async ({ page }) => {
@@ -38,7 +38,7 @@ test("keys typed in the palette stay there; Next finding runs from it", async ({
   await page.keyboard.press("Control+k");
   await page.keyboard.type("jkj");
   await expect(page.locator(".finding.active")).toHaveCount(0);
-  await expect(palette(page)).toContainText("No command matches.");
+  await expect(palette(page)).toContainText("Nothing matches.");
   await page.keyboard.press("Control+a");
   await page.keyboard.type("next finding");
   await page.keyboard.press("Enter");

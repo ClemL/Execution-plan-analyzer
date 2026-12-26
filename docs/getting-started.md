@@ -26,18 +26,20 @@ The plan is parsed in your browser. It is never uploaded.
 
 ### Run it locally
 
-On a new Windows PC, this installs Git and Node.js if they are missing, then the packages, and starts the app:
+On a Windows PC:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -Run
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -Run     # http://localhost:5173
 ```
 
-With Node.js 22 or later already installed:
+It installs Git and Node.js if they are missing, then the packages. Use `-CheckOnly` instead of `-Run` to see what is
+missing without installing anything.
+By hand, or on another system, `npm ci` and `npm run dev` do the same.
 
-```powershell
-npm ci
-npm run dev     # http://localhost:5173
-```
+### Install it as an app
+
+Open the app, then the gear, then **Install as an app**. For a PC where the browser does not offer that,
+`.\scripts\Install-App.ps1` adds it to the Start menu, in its own window.
 
 ## How a plan is read
 
@@ -63,7 +65,8 @@ flowchart LR
 ### 1. Open the plan
 
 Drop the `.sqlplan` file on the page, click the drop zone to choose it (**Ctrl+O**), or paste the XML
-into the box and press **Analyze**. **Ctrl+V** anywhere on the page analyzes a plan on the clipboard.
+into the box and press **Analyze**. **Paste** in the
+header (**Ctrl+Shift+V**), or **Ctrl+V** anywhere on the page, analyzes a plan on the clipboard.
 
 No plan to hand? **Try a sample plan** lists sixteen synthetic plans, one per problem family.
 
@@ -85,7 +88,8 @@ T-SQL to copy.
 
 ![A High finding with its evidence and suggested fix](images/finding-evidence.png)
 
-Press `j` and `k` to step through the findings.
+Press `j` and `k` to step through the findings. **Search or run a command** (`/` or **Ctrl+K**) finds a finding,
+an operator or a table by name.
 
 ### 4. Look at the operator
 
@@ -100,13 +104,15 @@ rows, executions, reads, own elapsed time and cost share, and every finding on i
 unless you tick them in. **Download .sqlplan** writes a redacted plan, and can rename tables and
 columns to T1, C1, so you can send it to someone outside your team.
 
+**⋯ → Print or save the findings as PDF** prints every finding with its evidence and fix. The printout is **not redacted**:
+it shows literal and parameter values as the page does.
+
 ## Tips for a first week
 
 - **Prefer actual plans.** Five rules need runtime counters (row estimate skew, spills, memory grant,
   parameter sniffing, thread skew); on an estimated plan the app says which ones it skipped.
 - **Hover a term** with a dotted underline for a plain-language explanation.
 - **Batches**: a plan with several statements gets a statement picker above the header.
-- **Ctrl+K** finds any action by name.
 - **Press F1** (or `?`) for the keyboard shortcuts.
 
 ## Common questions

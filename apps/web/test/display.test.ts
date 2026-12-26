@@ -13,6 +13,7 @@ import {
   DENSITY_KEY,
   HEADERS,
   HEADER_KEY,
+  HINTS_KEY,
   TEXT_SIZES,
   TEXT_SIZE_KEY,
   THEMES,
@@ -45,11 +46,13 @@ test("the shared themes, densities, text sizes and button sizes, in the standard
 
 test("the boot script applies every value but the defaults, and nothing it does not know", () => {
   for (const t of THEMES) expect(boot({ [THEME_KEY]: t.id })).toEqual(t.id === DEFAULT_THEME ? {} : { "data-theme": t.id });
-  for (const h of HEADERS) expect(boot({ [HEADER_KEY]: h.id })).toEqual(h.id === "standard" ? {} : { "data-header": h.id });
   for (const d of DENSITIES) expect(boot({ [DENSITY_KEY]: d.id })).toEqual(d.id === DEFAULT_DENSITY ? {} : { "data-density": d.id });
   for (const z of TEXT_SIZES) expect(boot({ [TEXT_SIZE_KEY]: z })).toEqual(z === DEFAULT_TEXT_SIZE ? {} : { "data-text": z });
   for (const b of BUTTON_SIZES) expect(boot({ [BUTTON_SIZE_KEY]: b.id })).toEqual(b.id === DEFAULT_BUTTON_SIZE ? {} : { "data-buttons": b.id });
-  expect(boot({ [THEME_KEY]: "neon\"><script>", [HEADER_KEY]: "tall", [DENSITY_KEY]: "__proto__", [TEXT_SIZE_KEY]: "999", [BUTTON_SIZE_KEY]: "tiny" })).toEqual({});
+  expect(boot({ [THEME_KEY]: "neon\"><script>", [DENSITY_KEY]: "__proto__", [TEXT_SIZE_KEY]: "999", [BUTTON_SIZE_KEY]: "tiny" })).toEqual({});
+  for (const h of HEADERS) expect(boot({ [HEADER_KEY]: h.id })).toEqual(h.id === "standard" ? {} : { "data-header": h.id });
+  expect(boot({ [HINTS_KEY]: "off" })).toEqual({ "data-hints": "off" });
+  expect(boot({ [HINTS_KEY]: "on", [HEADER_KEY]: "tiny" })).toEqual({});
   expect(boot({}, true)).toEqual({});
 });
 
@@ -71,22 +74,24 @@ test("loadDisplay and applyDisplay persist non-defaults and clear defaults", () 
   });
   try {
     expect(loadDisplay()).toEqual(DEFAULTS);
-    applyDisplay({ theme: "dark", header: "compact", density: "cozy", text: "115", buttons: "small" });
+    applyDisplay({ theme: "dark", density: "cozy", text: "115", buttons: "small", header: "compact", hints: "off" });
     expect(Object.fromEntries(attrs)).toEqual({
       "data-theme": "dark",
-      "data-header": "compact",
       "data-density": "cozy",
       "data-text": "115",
       "data-buttons": "small",
+      "data-header": "compact",
+      "data-hints": "off",
     });
     expect(Object.fromEntries(store)).toEqual({
       [THEME_KEY]: "dark",
-      [HEADER_KEY]: "compact",
       [DENSITY_KEY]: "cozy",
       [TEXT_SIZE_KEY]: "115",
       [BUTTON_SIZE_KEY]: "small",
+      [HEADER_KEY]: "compact",
+      [HINTS_KEY]: "off",
     });
-    expect(loadDisplay()).toEqual({ theme: "dark", header: "compact", density: "cozy", text: "115", buttons: "small" });
+    expect(loadDisplay()).toEqual({ theme: "dark", density: "cozy", text: "115", buttons: "small", header: "compact", hints: "off" });
 
     applyDisplay(DEFAULTS);
     expect(attrs.size).toBe(0);
@@ -102,10 +107,4 @@ test("palette.css is the shared copy", () => {
   for (const p of ["light", "dark", "oled", "contrast"]) expect(css).toContain(`--${p}-accent:`);
   expect(css).toContain("--font-sans:");
   expect(css).toContain("--font-mono:");
-});
-
-test("looks.css defines every token palette.css defines for a theme, for each of md-notebook's looks", () => {
-  const read = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
-  const names = (css: string, p: string) => [...css.matchAll(new RegExp(`--${p}-([a-z0-9-]+):`, "g"))].map((m) => m[1]);
-  for (const p of ["terminal", "paper", "fluent"]) expect(names(read("looks.css"), p)).toEqual(names(read("palette.css"), "dark"));
 });

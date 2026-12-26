@@ -19,3 +19,13 @@ test("narrow layout has no horizontal page scroll", async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("Back closes the operator sheet and leaves the plan open", async ({ page }) => {
+  await openSample(page, "04-sort-spill-stale-stats.sqlplan");
+  await page.getByRole("button", { name: /Show plan tree/ }).click();
+  await page.locator('[role="treeitem"]').first().click();
+  await expect(page.locator(".sheet")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator(".sheet")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Findings" })).toBeVisible();
+});

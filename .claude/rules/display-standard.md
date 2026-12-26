@@ -2,7 +2,7 @@
 paths:
   - "apps/web/src/lib/display.ts"
   - "apps/web/public/boot.js"
-  - "apps/web/src/components/DisplaySettings.tsx"
+  - "apps/web/src/shell/*"
   - "apps/web/index.html"
 ---
 
@@ -25,12 +25,6 @@ all of them.
   keep text at 4.5:1 (High contrast 7:1) on its background.
 - Fonts are the system's: `var(--font-sans)` (Segoe UI Variable) for the interface and `var(--font-mono)` (Cascadia
   Code, Consolas) for code, both from `palette.css`. No web fonts.
-- The app's own looks follow the shared five, in this order: Terminal (`terminal`), Paper (`paper`) and Fluent
-  (`fluent`), from `looks.css`.
-- Header, after Theme: Standard (`standard`, the default) or Compact (`compact`), set as `data-header` before first
-  paint.
-- The command palette opens from the header's search box and with `Ctrl+K` or `Ctrl+Shift+P`, and lists every action
-  with its key. A new action or setting is also a palette command.
 - Density ids are `compact`, `normal` (the default) and `cozy`; labels Compact, Normal, Cozy.
 - Text sizes are `75`, `90`, `100` (the default), `115` and `130`.
 - Button size, right after Text size: ids `auto` (the default: density and pointer decide), `medium` (32px) and
@@ -38,5 +32,7 @@ all of them.
 - Renaming a stored id needs a migration in the boot script and wherever the setting is read, so a saved value keeps
   working; test it.
 
-Here: the gear is `DisplaySettings`, and its sections run Theme, Header, Density, Text size, Button size, This screen,
-Keyboard shortcuts, and Reset display settings. System follows the device between Light and Dark.
+Here: the gear is `DisplaySettings` in `shell/Shell.tsx`, and its sections run Theme (the shared five, then Terminal,
+Paper and Fluent), Header, Density, Text size, Button size, the shortcut hints, Install as an app, This screen,
+Keyboard shortcuts, and Reset display settings. There is no Layout setting, and no usage report: this app records
+nothing.
