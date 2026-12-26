@@ -11,6 +11,9 @@ import {
   DEFAULT_THEME,
   DENSITIES,
   DENSITY_KEY,
+  HEADERS,
+  HEADER_KEY,
+  HINTS_KEY,
   TEXT_SIZES,
   TEXT_SIZE_KEY,
   THEMES,
@@ -33,8 +36,8 @@ function boot(stored: Record<string, string>, blocked = false): Record<string, s
 }
 
 test("the shared themes, densities, text sizes and button sizes, in the standard order", () => {
-  expect(THEMES.map((t) => t.label)).toEqual(["System", "Light", "Dark", "OLED", "High contrast"]);
-  expect(THEMES.map((t) => t.id)).toEqual(["system", "light", "dark", "oled", "contrast"]);
+  expect(THEMES.map((t) => t.label)).toEqual(["System", "Light", "Dark", "OLED", "High contrast", "Terminal", "Paper", "Fluent"]);
+  expect(THEMES.map((t) => t.id)).toEqual(["system", "light", "dark", "oled", "contrast", "terminal", "paper", "fluent"]);
   expect(DENSITIES.map((d) => d.id)).toEqual(["compact", "normal", "cozy"]);
   expect([...TEXT_SIZES]).toEqual(["75", "90", "100", "115", "130"]);
   expect(BUTTON_SIZES.map((b) => b.label)).toEqual(["Auto", "Medium", "Small"]);
@@ -47,6 +50,9 @@ test("the boot script applies every value but the defaults, and nothing it does 
   for (const z of TEXT_SIZES) expect(boot({ [TEXT_SIZE_KEY]: z })).toEqual(z === DEFAULT_TEXT_SIZE ? {} : { "data-text": z });
   for (const b of BUTTON_SIZES) expect(boot({ [BUTTON_SIZE_KEY]: b.id })).toEqual(b.id === DEFAULT_BUTTON_SIZE ? {} : { "data-buttons": b.id });
   expect(boot({ [THEME_KEY]: "neon\"><script>", [DENSITY_KEY]: "__proto__", [TEXT_SIZE_KEY]: "999", [BUTTON_SIZE_KEY]: "tiny" })).toEqual({});
+  for (const h of HEADERS) expect(boot({ [HEADER_KEY]: h.id })).toEqual(h.id === "standard" ? {} : { "data-header": h.id });
+  expect(boot({ [HINTS_KEY]: "off" })).toEqual({ "data-hints": "off" });
+  expect(boot({ [HINTS_KEY]: "on", [HEADER_KEY]: "tiny" })).toEqual({});
   expect(boot({}, true)).toEqual({});
 });
 
@@ -68,20 +74,24 @@ test("loadDisplay and applyDisplay persist non-defaults and clear defaults", () 
   });
   try {
     expect(loadDisplay()).toEqual(DEFAULTS);
-    applyDisplay({ theme: "dark", density: "cozy", text: "115", buttons: "small" });
+    applyDisplay({ theme: "dark", density: "cozy", text: "115", buttons: "small", header: "compact", hints: "off" });
     expect(Object.fromEntries(attrs)).toEqual({
       "data-theme": "dark",
       "data-density": "cozy",
       "data-text": "115",
       "data-buttons": "small",
+      "data-header": "compact",
+      "data-hints": "off",
     });
     expect(Object.fromEntries(store)).toEqual({
       [THEME_KEY]: "dark",
       [DENSITY_KEY]: "cozy",
       [TEXT_SIZE_KEY]: "115",
       [BUTTON_SIZE_KEY]: "small",
+      [HEADER_KEY]: "compact",
+      [HINTS_KEY]: "off",
     });
-    expect(loadDisplay()).toEqual({ theme: "dark", density: "cozy", text: "115", buttons: "small" });
+    expect(loadDisplay()).toEqual({ theme: "dark", density: "cozy", text: "115", buttons: "small", header: "compact", hints: "off" });
 
     applyDisplay(DEFAULTS);
     expect(attrs.size).toBe(0);

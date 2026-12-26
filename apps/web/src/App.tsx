@@ -1,25 +1,26 @@
-import { findingsToMarkdown, indexNodes, type AnalysisResult, type Finding, type PlanModel } from "@epa/engine";
+import { findingsToMarkdown, indexNodes, nodeLabel, type AnalysisResult, type Finding, type PlanModel } from "@epa/engine";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DisplaySettings } from "./components/DisplaySettings";
+import { flushSync } from "react-dom";
 import { ExportMenu, type ExportScope } from "./components/ExportMenu";
 import { FindingsPanel } from "./components/FindingsPanel";
 import { GlossaryProvider } from "./components/Glossary";
 import { InputScreen } from "./components/InputScreen";
 import { OperatorDrawer } from "./components/OperatorDrawer";
 import { PlanTree } from "./components/PlanTree";
-import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { StatementHeader } from "./components/StatementHeader";
 import { PlanWorker } from "./planWorker";
-import { STANDARD, shortcutLabel, withHotkey, type Binding, type ShortcutItem } from "./lib/hotkeys";
-import { useHotkeys } from "./useHotkeys";
-import { baseName, copyText, downloadText, fmtSize, SEVERITY_ORDER, stamp } from "./util";
+import { STANDARD, ariaShortcuts, shortcutLabel, withHotkey, type Binding } from "./lib/hotkeys";
+import { SAMPLES } from "./samples";
+import { useBackToClose } from "./shell/backToClose.ts";
+import { DisplaySettings, Footer, HintLine, MAX_ITEMS, MoreMenu, Omnibox, SkipLink, matchesAll, useShell, type Command } from "./shell/Shell.tsx";
+import { baseName, copyText, downloadText, fmtSize, SEVERITY_LABEL, SEVERITY_ORDER, stamp } from "./util";
 
-type Action = "help" | "open" | "save" | "copy" | "next" | "previous" | "close";
+type Action = "open" | "paste" | "save" | "copy" | "next" | "previous" | "close";
 
-/** The page's keys: the standard ones the owner's other apps give the same jobs (lib/hotkeys.ts). */
+/** The page's keys, beside the palette's and the shortcut list's, which the shell binds: the standard ones (lib/hotkeys.ts). */
 const KEYS: readonly Binding<Action>[] = [
-  { action: "help", ...STANDARD.help },
   { action: "open", ...STANDARD.open },
+  { action: "paste", ...STANDARD.paste },
   { action: "save", ...STANDARD.save },
   { action: "copy", ...STANDARD.copy },
   { action: "next", ...STANDARD.next },
@@ -28,15 +29,8 @@ const KEYS: readonly Binding<Action>[] = [
   { action: "close", ...STANDARD.close, dialog: true },
 ];
 
-/** What Keyboard shortcuts lists, beside its Everywhere section: every binding above but help and close. */
-const SHORTCUTS: ShortcutItem[] = [
-  { group: "Plan", label: "Open a plan file", hotkey: shortcutLabel(STANDARD.open.keys) },
-  { group: "Plan", label: "Analyze a plan on the clipboard, outside a text box", hotkey: "Ctrl+V" },
-  { group: "Findings", label: "Next finding", hotkey: shortcutLabel(STANDARD.next.keys) },
-  { group: "Findings", label: "Previous finding", hotkey: shortcutLabel(STANDARD.previous.keys) },
-  { group: "Findings", label: "Copy the findings as Markdown, with Export's choices", hotkey: shortcutLabel(STANDARD.copy.keys) },
-  { group: "Findings", label: "Download the findings as Markdown, with Export's choices", hotkey: shortcutLabel(STANDARD.save.keys) },
-];
+/** The ⋯ menu: what the bar has no room for. The ids are the palette's commands. */
+const MORE = ["restart", "print", "tree", "-", "changelog", "shortcuts"] as const;
 
 const ACCEPT = ".sqlplan,.xml,.txt,application/xml,text/xml";
 
@@ -87,7 +81,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [treeOpenNarrow, setTreeOpenNarrow] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [printing, setPrinting] = useState(false);
   // The finding last chosen, by its place in the statement's list, for j and k.
   const [findingIndex, setFindingIndex] = useState<number | null>(null);
   const [exportScope, setExportScope] = useState<ExportScope>("statement");
@@ -115,6 +109,8 @@ export default function App() {
     setFindingIndex(null);
     setDrawerOpen(false);
     setTreeOpenNarrow(false);
+    // A sample chosen from down the start page must not leave the plan scrolled past its header.
+    window.scrollTo(0, 0);
   }, []);
 
   const loadFile = useCallback(
@@ -178,6 +174,17 @@ export default function App() {
     for (const f of loaded?.result.findings ?? []) m.set(f.statementId, [...(m.get(f.statementId) ?? []), f]);
     return m;
   }, [loaded]);
+  // A printed or saved PDF has nothing to click, so it shows every finding in full.
+  useEffect(() => {
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, []);
   const nodes = useMemo(() => indexNodes(stmt?.root), [stmt]);
   const selected = selectedNode !== null ? nodes.get(selectedNode) : undefined;
 
@@ -185,13 +192,24 @@ export default function App() {
     setSelectedNode(id);
     setDrawerOpen(true);
   };
+  const selectStatement = (id: number) => {
+    setStmtId(id);
+    setSelectedNode(null);
+    setFindingIndex(null);
+    setDrawerOpen(false);
+  };
   const selectFinding = (f: Finding) => {
-    setFindingIndex(stmtFindings.indexOf(f));
+    // The palette also finds findings of the plan's other statements.
+    setStmtId(f.statementId);
+    setFindingIndex((findingsByStmt.get(f.statementId) ?? []).indexOf(f));
     setSelectedNode(f.nodeId);
     // Wide screens: the tree scrolls to the operator and the drawer below it shows the details.
     // Narrow screens keep to header and findings; the tree opens on demand.
     setDrawerOpen(!narrow);
   };
+
+  // The narrow layout's details sheet covers the page, so Back closes it.
+  useBackToClose(narrow && drawerOpen && selected !== undefined, () => setDrawerOpen(false));
 
   const showTree = !narrow || treeOpenNarrow;
 
@@ -213,51 +231,133 @@ export default function App() {
   const downloadFindings = () => {
     if (loaded) downloadText(`${baseName(loaded.name)}_findings_${stamp()}.md`, findingsMarkdown(), "text/markdown");
   };
+  const downloadRedacted = async (rename: boolean): Promise<string> => {
+    const r = await worker.redact(rename);
+    if (r.type !== "redacted") return r.type === "error" ? r.message : "";
+    downloadText(`${baseName(loaded?.name ?? "plan")}_redacted_${stamp()}.sqlplan`, r.xml, "application/xml");
+    return `Redacted ${r.summary.literals} literals, ${r.summary.parameterValues} parameter values${rename ? `, ${r.summary.renamedObjects} names` : ""}`;
+  };
+  const focusFinding = (i: number) =>
+    // Focus follows, so the finding scrolls into view and Enter opens it.
+    requestAnimationFrame(() => document.querySelectorAll<HTMLButtonElement>(".finding-list .finding-main")[i]?.focus());
   const stepFinding = (delta: number) => {
     if (!stmtFindings.length) return false;
     const i = findingIndex === null ? (delta > 0 ? 0 : stmtFindings.length - 1) : Math.min(Math.max(findingIndex + delta, 0), stmtFindings.length - 1);
     selectFinding(stmtFindings[i]);
-    // Focus follows, so the finding scrolls into view and Enter opens it.
-    requestAnimationFrame(() => document.querySelectorAll<HTMLButtonElement>(".finding-list .finding-main")[i]?.focus());
+    focusFinding(i);
     return true;
   };
 
-  useHotkeys(KEYS, (action) => {
-    switch (action) {
-      case "help":
-        setShortcutsOpen(true);
-        return true;
-      case "open":
-        fileRef.current?.click();
-        return true;
-      case "save":
-        // The browser's Save page means nothing here, so the key is kept even with no plan open.
-        if (loaded) downloadFindings();
-        else say("Open a plan first: Ctrl+O, or drop one on the page.");
-        return true;
-      case "copy":
-        if (!loaded) return false;
-        void copyFindings().then((ok) => say(ok ? "Findings copied as Markdown" : "Copy failed; use Export → Download .md"));
-        return true;
-      case "next":
-      case "previous":
-        return loaded ? stepFinding(action === "next" ? 1 : -1) : false;
-      case "close":
-        // A menu or dialog of its own (Export, Display settings) closes itself first.
-        if (!drawerOpen || document.querySelector(".export-menu, .display-menu")) return false;
-        setDrawerOpen(false);
-        return true;
+  const restart = () => {
+    setLoaded(null);
+    setError(null);
+  };
+  const openFile = () => fileRef.current?.click();
+  const pastePlan = async () => {
+    const text = await navigator.clipboard.readText().catch(() => null);
+    if (text === null) say("The browser did not allow reading the clipboard; press Ctrl+V on the page instead.");
+    else if (text.includes("<ShowPlanXML")) await loadText(text, "pasted-plan");
+    else say("The clipboard has no execution plan: copy the plan's XML, starting at <ShowPlanXML.");
+  };
+  const copyAndSay = async () => say((await copyFindings()) ? "Findings copied as Markdown" : "Copy failed; use Export → Download .md");
+
+  const commands = (): Command[] => {
+    const none = !loaded;
+    return [
+      { id: "open", group: "Plan", label: "Open a plan file…", hotkey: shortcutLabel(STANDARD.open.keys), run: openFile },
+      { id: "paste", group: "Plan", label: "Analyze the plan on the clipboard", hotkey: shortcutLabel(STANDARD.paste.keys), run: () => void pastePlan() },
+      { id: "restart", group: "Plan", label: "Back to the start page", disabled: none, run: restart },
+      { id: "tree", group: "Plan", label: treeOpenNarrow || !narrow ? "Hide the plan tree" : "Show the plan tree", disabled: none || !narrow, run: () => setTreeOpenNarrow((v) => !v) },
+      { id: "next", group: "Findings", label: "Next finding", hotkey: shortcutLabel(STANDARD.next.keys), disabled: !stmtFindings.length, run: () => stepFinding(1) },
+      { id: "previous", group: "Findings", label: "Previous finding", hotkey: shortcutLabel(STANDARD.previous.keys), disabled: !stmtFindings.length, run: () => stepFinding(-1) },
+      { id: "copy", group: "Export", label: "Copy the findings as Markdown", hotkey: shortcutLabel(STANDARD.copy.keys), disabled: none, run: () => void copyAndSay() },
+      { id: "save", group: "Export", label: "Download the findings as Markdown", hotkey: shortcutLabel(STANDARD.save.keys), disabled: none, run: downloadFindings },
+      { id: "redact", group: "Export", label: "Download the redacted plan (.sqlplan)", disabled: none, run: () => void downloadRedacted(false).then(say) },
+      { id: "print", group: "Export", label: "Print or save the findings as PDF…", disabled: none, run: () => window.print() },
+    ];
+  };
+
+  /** The palette finds the open plan's findings, statements and operators, then the sample plans. */
+  const search = (query: string): Command[] => {
+    const found: Command[] = [];
+    for (const f of loaded?.result.findings ?? []) {
+      if (matchesAll(`${f.title} ${f.ruleId} ${SEVERITY_LABEL[f.severity]}`, query)) {
+        found.push({
+          id: `finding-${found.length}`,
+          group: SEVERITY_LABEL[f.severity],
+          label: f.title,
+          run: () => {
+            selectFinding(f);
+            focusFinding((findingsByStmt.get(f.statementId) ?? []).indexOf(f));
+          },
+        });
+      }
     }
+    for (const s of loaded?.plan.statements.filter((x) => x.hasPlan) ?? []) {
+      if (matchesAll(`statement ${s.statementId} ${s.text}`, query)) {
+        found.push({ id: `statement-${s.statementId}`, group: "Statement", label: `${s.statementId}: ${s.text.replace(/\s+/g, " ").trim().slice(0, 90)}`, run: () => selectStatement(s.statementId) });
+      }
+    }
+    for (const n of nodes.values()) {
+      const label = `#${n.nodeId} ${nodeLabel(n)}`;
+      if (matchesAll(label, query)) found.push({ id: `node-${n.nodeId}`, group: "Operator", label, run: () => selectNode(n.nodeId) });
+    }
+    for (const s of SAMPLES) {
+      if (matchesAll(`sample ${s.title} ${s.note}`, query)) found.push({ id: `sample-${s.file}`, group: "Sample", label: s.title, run: () => void s.load().then((text) => loadText(text, s.file)) });
+    }
+    return found.slice(0, MAX_ITEMS);
+  };
+
+  const shell = useShell<Action>({
+    commands,
+    search,
+    placeholder: "Command, finding, operator, statement or sample…",
+    keys: KEYS,
+    run: (action) => {
+      switch (action) {
+        case "open":
+          openFile();
+          return true;
+        case "paste":
+          void pastePlan();
+          return true;
+        case "save":
+          // The browser's Save page means nothing here, so the key is kept even with no plan open.
+          if (loaded) downloadFindings();
+          else say("Open a plan first: Ctrl+O, or drop one on the page.");
+          return true;
+        case "copy":
+          if (!loaded) return false;
+          void copyAndSay();
+          return true;
+        case "next":
+        case "previous":
+          return loaded ? stepFinding(action === "next" ? 1 : -1) : false;
+        case "close":
+          // Menus and dialogs close themselves and keep the key.
+          if (!drawerOpen) return false;
+          setDrawerOpen(false);
+          return true;
+      }
+    },
   });
 
   return (
     <GlossaryProvider>
       <div className="app">
-        <header className="appbar">
-          <button className="brand" onClick={() => { setLoaded(null); setError(null); }} aria-label="Start over">
-            <img src="/favicon.svg" alt="" width={22} height={22} />
-            <span>Execution Plan Analyzer</span>
+        <SkipLink />
+        <header className="bar">
+          <button className="title brand" onClick={restart} aria-label="Start over" title="Back to the start page">
+            <img src="/favicon.svg" alt="" width={20} height={20} />
+            <span>Plan Analyzer</span>
           </button>
+          <button className="btn primary" aria-keyshortcuts={ariaShortcuts(STANDARD.open.keys)} title={withHotkey("Open a plan file from this device", STANDARD.open.keys)} onClick={openFile}>
+            Open
+          </button>
+          <button className="btn std" aria-keyshortcuts={ariaShortcuts(STANDARD.paste.keys)} title={withHotkey("Analyze the plan on the clipboard", STANDARD.paste.keys)} onClick={() => void pastePlan()}>
+            Paste
+          </button>
+          <Omnibox onOpen={shell.openPalette} />
           {loaded && <span className="file-name" title={loaded.name}>{loaded.name}</span>}
           <span className="privacy" title="Parsing and analysis run in a Web Worker in this tab. The site sends no plan data anywhere; its Content-Security-Policy blocks third-party connections.">
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
@@ -266,30 +366,34 @@ export default function App() {
           <div className="spacer" />
           {loaded && stmtId !== undefined && (
             <>
-              <span className="timing muted" title="Parse and analysis time in the worker">
+              <span className="timing muted std" title="Parse and analysis time in the worker">
                 {fmtSize(loaded.chars)} · {Math.round(loaded.parseMs + loaded.analyzeMs)} ms
               </span>
               <ExportMenu
-                name={loaded.name}
-                worker={worker}
                 scope={exportScope}
                 onScope={setExportScope}
                 includeValues={includeValues}
                 onIncludeValues={setIncludeValues}
                 onCopy={copyFindings}
                 onDownload={downloadFindings}
+                onRedact={downloadRedacted}
               />
-              <button
-                className="btn"
-                title="Back to the start page, to open, paste or choose another plan (Ctrl+O opens a file straight away)"
-                onClick={() => { setLoaded(null); setError(null); }}
-              >
-                Open another
-              </button>
             </>
           )}
-          <DisplaySettings onShortcuts={() => setShortcutsOpen(true)} />
+          <DisplaySettings onShortcuts={shell.openShortcuts} />
+          <MoreMenu commands={shell.commands} ids={MORE} />
         </header>
+        <HintLine>
+          {loaded ? (
+            <>
+              <kbd>j</kbd> <kbd>k</kbd> next and previous finding · <kbd>Ctrl+C</kbd> copy the findings · <kbd>Ctrl+S</kbd> download them · <kbd>?</kbd> every shortcut
+            </>
+          ) : (
+            <>
+              Drop a plan anywhere, or paste its XML with <kbd>Ctrl+V</kbd> · <kbd>Ctrl+K</kbd> commands and samples · <kbd>?</kbd> every shortcut
+            </>
+          )}
+        </HintLine>
 
         <input
           ref={fileRef}
@@ -303,7 +407,7 @@ export default function App() {
             e.target.value = "";
           }}
         />
-        {shortcutsOpen && <ShortcutsDialog items={SHORTCUTS} onClose={() => setShortcutsOpen(false)} />}
+        {shell.overlay}
         {note && (
           <div className="toast" role="status">
             {note}
@@ -317,9 +421,9 @@ export default function App() {
         {dragging && <div className="drop-overlay">Drop the plan to analyze it</div>}
 
         {!loaded || !stmt ? (
-          <InputScreen onText={loadText} error={error} openTip={withHotkey("Choose a plan file on this device", STANDARD.open.keys)} onChoose={() => fileRef.current?.click()} />
+          <InputScreen onText={loadText} error={error} openTip={withHotkey("Choose a plan file on this device", STANDARD.open.keys)} onChoose={openFile} />
         ) : (
-          <main className="analyzer">
+          <main id="main" tabIndex={-1} className="analyzer">
             {error && (
               <div className="error-box" role="alert">
                 <strong>{error.message}</strong>
@@ -331,15 +435,10 @@ export default function App() {
               statements={loaded.plan.statements}
               stmt={stmt}
               findingsByStmt={findingsByStmt}
-              onSelect={(id) => {
-                setStmtId(id);
-                setSelectedNode(null);
-                setFindingIndex(null);
-                setDrawerOpen(false);
-              }}
+              onSelect={selectStatement}
             />
             <div className="workspace">
-              <FindingsPanel findings={stmtFindings} skipped={stmtSkipped} selectedNode={selectedNode} onSelect={selectFinding} />
+              <FindingsPanel findings={stmtFindings} skipped={stmtSkipped} selectedNode={selectedNode} printing={printing} onSelect={selectFinding} />
               {narrow && !treeOpenNarrow && (
                 <button className="btn wide" onClick={() => setTreeOpenNarrow(true)}>Show plan tree ({stmt.nodeCount} operators)</button>
               )}
@@ -372,6 +471,7 @@ export default function App() {
             </div>
           </main>
         )}
+        <Footer onChangelog={shell.openChangelog} />
       </div>
     </GlossaryProvider>
   );

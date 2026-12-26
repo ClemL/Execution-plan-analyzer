@@ -20,8 +20,12 @@ function productionHeaders(): Record<string, string> {
   return Object.fromEntries(headers.map((h) => [h.key, h.value]));
 }
 
+const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string };
+
 export default defineConfig(({ isPreview }) => ({
   plugins: [react()],
+  // The footer's version and build time (src/shell/app.ts).
+  define: { __APP_VERSION__: JSON.stringify(version), __BUILT_AT__: JSON.stringify(new Date().toISOString()) },
   worker: { format: "es" },
   build: {
     target: "es2022",

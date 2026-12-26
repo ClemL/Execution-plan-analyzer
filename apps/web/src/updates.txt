@@ -1,0 +1,5 @@
+2026-12-19T02:25:00Z - First version: 15 rules rank a SQL Server execution plan's problems, with evidence and fixes
+2026-12-21T00:30:00Z - Keyboard shortcuts, and a dialog that lists them (? or F1)
+2026-12-21T05:13:00Z - Display settings: the shared themes, density and text size
+2026-12-24T11:46:00Z - Display settings sets the button size too
+2026-12-26T02:04:00Z - The header, menus and settings now match md-notebook: a search box (Ctrl+K or /) runs any command and finds findings, operators, statements and samples; Terminal, Paper and Fluent themes; a compact header; Paste (Ctrl+Shift+V), Print, a ⋯ menu, this changelog, Back to close whatever is open, and Install as an app

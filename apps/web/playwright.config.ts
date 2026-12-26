@@ -12,6 +12,8 @@ export default defineConfig({
     baseURL: "http://localhost:4173",
     trace: "off",
     acceptDownloads: true,
+    // A browser already on the machine, where Playwright's own cannot be downloaded.
+    launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testIgnore: /narrow/ },

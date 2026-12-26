@@ -2,7 +2,7 @@
 paths:
   - "apps/web/src/lib/display.ts"
   - "apps/web/public/boot.js"
-  - "apps/web/src/components/DisplaySettings.tsx"
+  - "apps/web/src/shell/*"
   - "apps/web/index.html"
 ---
 
@@ -32,5 +32,7 @@ all of them.
 - Renaming a stored id needs a migration in the boot script and wherever the setting is read, so a saved value keeps
   working; test it.
 
-Here: the gear is `DisplaySettings`, and its sections run Theme, Density, Text size, Button size, This screen,
-Keyboard shortcuts, and Reset display settings. System follows the device between Light and Dark.
+Here: the gear is `DisplaySettings` in `shell/Shell.tsx`, and its sections run Theme (the shared five, then Terminal,
+Paper and Fluent), Header, Density, Text size, Button size, the shortcut hints, Install as an app, This screen,
+Keyboard shortcuts, and Reset display settings. There is no Layout setting, and no usage report: this app records
+nothing.

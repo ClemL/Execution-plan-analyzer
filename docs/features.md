@@ -14,6 +14,7 @@ design decisions.
 - [Batches and statements](#batches-and-statements)
 - [Exporting and redacting](#exporting-and-redacting)
 - [Keyboard shortcuts](#keyboard-shortcuts)
+- [Search and commands](#search-and-commands)
 - [Display settings and themes](#display-settings-and-themes)
 - [Phones and narrow screens](#phones-and-narrow-screens)
 - [The sample corpus](#the-sample-corpus)
@@ -122,9 +123,10 @@ The same redaction runs from the command line: `npm run redact -- .\results --re
 
 | Key | Action |
 | --- | --- |
+| **/**, **Ctrl+K**, **Ctrl+Shift+P** | Search or run a command |
 | **?**, **F1** | Keyboard shortcuts |
 | **Ctrl+O** | Open a plan file |
-| **Ctrl+V** | Analyze a plan on the clipboard, outside a text box |
+| **Ctrl+Shift+V**, or **Ctrl+V** outside a text box | Analyze a plan on the clipboard |
 | **j**, **k** | Next and previous finding |
 | **Ctrl+C** | Copy the findings as Markdown |
 | **Ctrl+S** | Download the findings as Markdown |
@@ -135,10 +137,17 @@ The same redaction runs from the command line: `npm run redact -- .\results --re
 The keys follow the standard shared with the other apps of this family (md-notebook, CSV Inspector,
 Release Log Analytics, ZipToContext, excel lite and Scratchpad).
 
+## Search and commands
+
+**Search or run a command** in the header runs any action by name and finds what is in the open plan: findings,
+operators, statements, and the sample plans. A query that starts with `?` lists only the actions with a key.
+The **⋯** menu holds the less common ones, such as **Print or save the findings as PDF**.
+
 ## Display settings and themes
 
-The gear holds the theme (System, Light, Dark, OLED, High contrast), density, text size, this screen's
-size, the keyboard shortcuts and a reset. Choices are kept in this browser and applied before the first
+The gear holds the theme (System, Light, Dark, OLED, High contrast, Terminal, Paper, Fluent), the header
+(Standard or Compact), density, text size, button size, the shortcut hints, installing as an app, this
+screen's size, the keyboard shortcuts and a reset. Choices are kept in this browser and applied before the first
 paint.
 
 <img src="images/display-settings.png" alt="Display settings" width="420">

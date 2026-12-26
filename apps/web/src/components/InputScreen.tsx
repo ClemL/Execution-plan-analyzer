@@ -14,7 +14,7 @@ export function InputScreen({ onText, error, openTip, onChoose }: Props) {
   const [text, setText] = useState("");
 
   return (
-    <div className="input-screen">
+    <main id="main" tabIndex={-1} className="input-screen">
       <section className="hero">
         <h1>Find out why a SQL Server query is slow</h1>
         <p className="lede">
@@ -97,6 +97,6 @@ export function InputScreen({ onText, error, openTip, onChoose }: Props) {
           </li>
         </ul>
       </section>
-    </div>
+    </main>
   );
 }

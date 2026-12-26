@@ -43,10 +43,12 @@ packages/engine/
 apps/web/
   public/        boot.js (applies saved display settings before first paint), favicon.svg
   src/           App, worker, planWorker, palette.css (shared colours), styles.css, components/, lib/ (display, hotkeys)
-  test/          Vitest unit tests (display, hotkeys)
-  e2e/           Playwright tests (app, display, shortcuts, narrow, fixtures)
+    shell/       header menus, Display settings, palette, dialogs, footer: shared with blob-timeline, after md-notebook
+    updates.txt  the changelog the footer shows
+  test/          Vitest unit tests (display, hotkeys, shell)
+  e2e/           Playwright tests (app, display, shell, shortcuts, narrow, fixtures)
   vercel.json    Vercel Root Directory config and production security headers
-scripts/         Export-QueryStorePlans.ps1
+scripts/         Setup-Dev.ps1 (Windows setup), Install-App.ps1 (Start menu shortcut), Export-QueryStorePlans.ps1
 docs/            getting-started.md, features.md, images/, capture/ (Playwright doc screenshot scripts)
 ```
 
@@ -56,8 +58,8 @@ README's "Layout" and "Rule catalog" sections document the rules, deviations, an
 
 * **`packages/engine` is pure**: no DOM, no `window`, no network. It uses `saxes` (not `DOMParser`, which does not
   exist in Web Workers) so it runs unchanged in the worker, Node CLIs, and Vitest.
-* **Only display settings are stored**: `epa:theme`, `epa:density`, `epa:text-size`, and `epa:button-size` in
-  `localStorage`. Defaults are stored as no key at all so Reset leaves storage clean. Never store plan XML, SQL text,
+* **Only display settings are stored**: `epa:theme`, `epa:header`, `epa:density`, `epa:text-size`, `epa:button-size`
+  and `epa:hints` in `localStorage`. Defaults are stored as no key at all so Reset leaves storage clean. Never store plan XML, SQL text,
   file names, or object names.
 * **Redaction is on by default**: Markdown export redacts literals and parameter values unless the user opts in;
   redacted `.sqlplan` export strips literals, comments, and parameter values and can rename objects (`T1`, `C1`, ...).
@@ -69,10 +71,15 @@ README's "Layout" and "Rule catalog" sections document the rules, deviations, an
   system font stacks (no web fonts); `apps/web/src/styles.css` maps app variables onto them. Every font size is
   `calc(<n>px * var(--text-scale))` and spacing scales with `var(--density)`. Plan tree SVG text keeps fixed sizes
   because boxes are laid out in script and Zoom scales them.
-* **Shortcuts follow the shared standard** (`apps/web/src/lib/hotkeys.ts`, run by `useHotkeys` with `KEYS` in
+* **Shortcuts follow the shared standard** (`apps/web/src/lib/hotkeys.ts`, run by `useShell` with `KEYS` in
   `apps/web/src/App.tsx`). Take bindings from `STANDARD` (`?`/`F1`, `Ctrl+O`, `Ctrl+S`, `Ctrl+C`, `j`/`k`, `Esc`),
-  name each button's key in its `title` (`withHotkey`) and `aria-keyshortcuts` (`ariaShortcuts`), and list it in
-  `SHORTCUTS` in `App.tsx` so `ShortcutsDialog` stays accurate.
+  name each button's key in its `title` (`withHotkey`) and `aria-keyshortcuts` (`ariaShortcuts`), and give
+  its command a `hotkey`: the Keyboard shortcuts dialog and the palette are both built from `commands` in `App.tsx`.
+* **Every new action is a palette command**, built from the handler its button calls. A new menu uses `Dropdown` or
+  `MoreMenu` and a new dialog `Modal`, all from `shell/Shell.tsx`, which close on Esc and Back.
+* **A user-visible change adds one line at the end of `apps/web/src/updates.txt`** (`<UTC time> - text`). It is bundled,
+  since the page requests nothing after it loads. Refactors, tests and tooling do not.
+* **Something new that development needs** is added to `scripts/Setup-Dev.ps1` in the same change.
 
 ## Things that will bite you
 
