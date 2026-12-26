@@ -26,14 +26,14 @@ The plan is parsed in your browser. It is never uploaded.
 
 ### Run it locally
 
-On Windows, with PowerShell 7:
+On a Windows PC:
 
 ```powershell
-.\scripts\Setup-Dev.ps1 -Start     # http://localhost:5173
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -Run     # http://localhost:5173
 ```
 
-It installs Node.js if it is missing, then the packages and the test browser. Add `-WhatIf` to see the steps
-first. If scripts are blocked on your PC, run `pwsh -ExecutionPolicy Bypass -File .\scripts\Setup-Dev.ps1 -Start`.
+It installs Git and Node.js if they are missing, then the packages. Use `-CheckOnly` instead of `-Run` to see what is
+missing without installing anything.
 By hand, or on another system, `npm ci` and `npm run dev` do the same.
 
 ### Install it as an app

@@ -80,6 +80,16 @@ test("the gear sets theme, density, text size and button size at once, keeps the
   await expect(page.getByRole("button", { name: "Display settings" })).toBeFocused();
 });
 
+test("Header: Compact leaves the plan's name and the buttons, and is kept", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Local only")).toBeVisible();
+  await page.getByRole("button", { name: "Display settings" }).click();
+  await menu(page).getByRole("group", { name: "Header" }).getByRole("button", { name: "Compact" }).click();
+  await expect(page.getByText("Local only")).toBeHidden();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-header", "compact");
+});
+
 test("System follows the device between Light and Dark", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");

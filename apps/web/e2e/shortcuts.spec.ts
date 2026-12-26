@@ -12,6 +12,7 @@ test("? and Display settings open Keyboard shortcuts; F1 does while typing", asy
   await expect(dialog).toBeVisible();
   const rows = dialog.locator("dl > div");
   for (const [label, key] of [
+    ["Search or run a command", "Ctrl+K"],
     ["This list", "? or F1"],
     ["Open a plan file", "Ctrl+O"],
     ["Next finding", "j"],

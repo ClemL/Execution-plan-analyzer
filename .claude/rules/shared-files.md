@@ -4,7 +4,8 @@ paths:
   - "apps/web/src/lib/hotkeys.ts"
   - "apps/web/test/hotkeys.test.ts"
   - "apps/web/src/shell/*"
-  - "scripts/Setup-Dev.ps1"
+  - "scripts/setup-windows.ps1"
+  - "apps/web/src/looks.css"
 ---
 
 # Files shared with the owner's other apps
@@ -30,4 +31,9 @@ is needed.
 is this app's own: its name, version, links, changelog, and which `display.ts` and `hotkeys.ts` the shell uses. Put
 anything app-specific there or in the app, not in the shared files, and change every copy together.
 
-`scripts/Setup-Dev.ps1` is identical in md-notebook, vercel-prompts, blob-timeline and Execution-plan-analyzer.
+`looks.css` (the colours of Terminal, Paper and Fluent; variables only) is identical in Execution-plan-analyzer,
+blob-timeline, excel-lite, Local-zero-sql and notepad-zero. The last three draw their header and palette from their own
+copies of `chrome.css` and `CommandPalette`; here `shell/` does that work.
+
+`scripts/setup-windows.ps1` has the same switches in every one of the owner's repositories; only the tools and commands
+it runs differ.

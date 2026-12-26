@@ -359,7 +359,7 @@ export default function App() {
           </button>
           <Omnibox onOpen={shell.openPalette} />
           {loaded && <span className="file-name" title={loaded.name}>{loaded.name}</span>}
-          <span className="privacy" title="Parsing and analysis run in a Web Worker in this tab. The site sends no plan data anywhere; its Content-Security-Policy blocks third-party connections.">
+          <span className="privacy std" title="Parsing and analysis run in a Web Worker in this tab. The site sends no plan data anywhere; its Content-Security-Policy blocks third-party connections.">
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
             Local only
           </span>

@@ -9,7 +9,7 @@ export const THEMES = [
   { id: "dark", label: "Dark", tip: "Light text on a dark background" },
   { id: "oled", label: "OLED", tip: "True black for AMOLED screens, with dimmed text" },
   { id: "contrast", label: "High contrast", tip: "Black on white, strong borders and focus rings" },
-  // md-notebook's own looks; their colours are in shell/shell.css.
+  // md-notebook's own looks; their colours are in looks.css.
   { id: "terminal", label: "Terminal", tip: "Dark and monospace: md-notebook's original look" },
   { id: "paper", label: "Paper", tip: "Warm and light, with a serif title" },
   { id: "fluent", label: "Fluent", tip: "Dark, styled after Microsoft Teams" },

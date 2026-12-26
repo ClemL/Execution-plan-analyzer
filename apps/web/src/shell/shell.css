@@ -5,24 +5,24 @@
  * names. Every font size is calc(<n>px * var(--text-scale)) and spacing uses var(--density).
  */
 
-/* Terminal, Paper and Fluent: md-notebook's values. The app maps its variables onto --look-*. */
+/* Terminal, Paper and Fluent, from looks.css. The app maps its variables onto --look-*. */
 :root[data-theme="terminal"] {
   color-scheme: dark;
-  --look-bg: #0f1115; --look-panel: #161a21; --look-panel-2: #1b2028; --look-border: #2a313c; --look-border-strong: #3a4350;
-  --look-fg: #d7dee8; --look-dim: #8b97a8; --look-accent: #7cc4ff; --look-accent-fg: #0f1115; --look-soft: #1d3a52;
-  --look-danger: #ff7b72; --look-warning: #e0c04a; --look-success: #8ce0a6;
+  --look-bg: var(--terminal-bg); --look-panel: var(--terminal-surface); --look-panel-2: var(--terminal-surface-2); --look-border: var(--terminal-border); --look-border-strong: var(--terminal-border-strong);
+  --look-fg: var(--terminal-text); --look-dim: var(--terminal-text-muted); --look-accent: var(--terminal-accent); --look-accent-fg: var(--terminal-accent-contrast); --look-soft: var(--terminal-accent-soft);
+  --look-danger: var(--terminal-danger); --look-warning: var(--terminal-warning); --look-success: var(--terminal-success);
 }
 :root[data-theme="paper"] {
   color-scheme: light;
-  --look-bg: #f6f3ec; --look-panel: #fffdf8; --look-panel-2: #f3efe6; --look-border: #e6e0d2; --look-border-strong: #d3cbb8;
-  --look-fg: #2a2724; --look-dim: #6c665b; --look-accent: #9a4a24; --look-accent-fg: #ffffff; --look-soft: #ece6d9;
-  --look-danger: #b3261e; --look-warning: #7d5a00; --look-success: #1f6a35;
+  --look-bg: var(--paper-bg); --look-panel: var(--paper-surface); --look-panel-2: var(--paper-surface-2); --look-border: var(--paper-border); --look-border-strong: var(--paper-border-strong);
+  --look-fg: var(--paper-text); --look-dim: var(--paper-text-muted); --look-accent: var(--paper-accent); --look-accent-fg: var(--paper-accent-contrast); --look-soft: var(--paper-accent-soft);
+  --look-danger: var(--paper-danger); --look-warning: var(--paper-warning); --look-success: var(--paper-success);
 }
 :root[data-theme="fluent"] {
   color-scheme: dark;
-  --look-bg: #1f1f1f; --look-panel: #292929; --look-panel-2: #2f2f2f; --look-border: #3a3a3a; --look-border-strong: #474747;
-  --look-fg: #e8e8e8; --look-dim: #adadad; --look-accent: #9a9ef7; --look-accent-fg: #141414; --look-soft: #3d3d55;
-  --look-danger: #f1707b; --look-warning: #e0c04a; --look-success: #6fd08c;
+  --look-bg: var(--fluent-bg); --look-panel: var(--fluent-surface); --look-panel-2: var(--fluent-surface-2); --look-border: var(--fluent-border); --look-border-strong: var(--fluent-border-strong);
+  --look-fg: var(--fluent-text); --look-dim: var(--fluent-text-muted); --look-accent: var(--fluent-accent); --look-accent-fg: var(--fluent-accent-contrast); --look-soft: var(--fluent-accent-soft);
+  --look-danger: var(--fluent-danger); --look-warning: var(--fluent-warning); --look-success: var(--fluent-success);
 }
 :root[data-theme="terminal"] :is(body, .btn, button, input, select) { font-family: var(--font-mono); }
 :root[data-theme="paper"] .title { font-family: Charter, "Bitstream Charter", Cambria, Georgia, serif; font-style: italic; color: var(--s-accent); }

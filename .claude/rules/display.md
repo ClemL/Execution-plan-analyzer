@@ -25,7 +25,7 @@ paths:
 * **Light, Dark, OLED and High contrast take their colours from `apps/web/src/palette.css`**, shared verbatim with the
   owner's other repos and mapped onto this app's variables in `apps/web/src/styles.css`; never edit a colour there for
   this app alone. System (the default, stored as no key) leaves `data-theme` unset and follows `prefers-color-scheme`.
-* **Terminal, Paper and Fluent** are md-notebook's looks: their colours are in `apps/web/src/styles.css`, their shapes in
+* **Terminal, Paper and Fluent** are md-notebook's looks: their colours are in `apps/web/src/looks.css`, their shapes in
   the `--look-*` tokens of `shell/shell.css`. The shell reads this app's colours only through its `--s-*` variables.
 * **The compact header** (`data-header="compact"`) hides `.std`; a control that only the standard header shows needs its
   twin in the ⋯ menu or the palette.

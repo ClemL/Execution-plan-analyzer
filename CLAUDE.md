@@ -48,7 +48,7 @@ apps/web/
   test/          Vitest unit tests (display, hotkeys, shell)
   e2e/           Playwright tests (app, display, shell, shortcuts, narrow, fixtures)
   vercel.json    Vercel Root Directory config and production security headers
-scripts/         Setup-Dev.ps1 (Windows setup), Install-App.ps1 (Start menu shortcut), Export-QueryStorePlans.ps1
+scripts/         setup-windows.ps1 (tools and packages), Install-App.ps1 (Start menu shortcut), Export-QueryStorePlans.ps1
 docs/            getting-started.md, features.md, images/, capture/ (Playwright doc screenshot scripts)
 ```
 
@@ -79,7 +79,7 @@ README's "Layout" and "Rule catalog" sections document the rules, deviations, an
   `MoreMenu` and a new dialog `Modal`, all from `shell/Shell.tsx`, which close on Esc and Back.
 * **A user-visible change adds one line at the end of `apps/web/src/updates.txt`** (`<UTC time> - text`). It is bundled,
   since the page requests nothing after it loads. Refactors, tests and tooling do not.
-* **Something new that development needs** is added to `scripts/Setup-Dev.ps1` in the same change.
+* **Something new that development needs** is added to `scripts/setup-windows.ps1` in the same change.
 
 ## Things that will bite you
 

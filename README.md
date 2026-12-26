@@ -58,11 +58,12 @@ enlarges them.
 
 ## Run it
 
-On Windows, with PowerShell 7, one script installs what is missing (Node.js), the packages and the test browser.
-`-WhatIf` lists the steps first; it is safe to run again.
+On a new Windows PC, one script installs what is missing (Git, Node.js) and the packages, then checks and starts the
+app. `-CheckOnly` reports what is missing and changes nothing, `-InstallOnly` skips the packages, and `-Browser` adds
+Chromium for the browser tests. It is safe to run again.
 
 ```powershell
-.\scripts\Setup-Dev.ps1 -Check -Start
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -Check -Run
 ```
 
 `scripts/Install-App.ps1` adds the deployed app (or `-Url "http://localhost:5173"`) to the Start menu in its own window.
@@ -117,7 +118,7 @@ apps/web          Vite + React single-page app; worker.ts runs the engine off th
   src/palette.css the shared themes' colours and fonts, identical in the owner's other apps
   public/boot.js  applies saved display settings before first paint
   e2e             Playwright tests (desktop and phone layouts)
-scripts           Setup-Dev.ps1: Windows setup; Install-App.ps1: Start menu shortcut; Export-QueryStorePlans.ps1: top Query Store plans by CPU into .\results
+scripts           setup-windows.ps1: Windows setup; Install-App.ps1: Start menu shortcut; Export-QueryStorePlans.ps1: top Query Store plans by CPU into .\results
 docs              getting-started.md and features.md; images/ (their pictures) and capture/ (the scripts that take them)
 ```
 
