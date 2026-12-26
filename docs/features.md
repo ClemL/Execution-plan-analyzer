@@ -122,6 +122,7 @@ The same redaction runs from the command line: `npm run redact -- .\results --re
 
 | Key | Action |
 | --- | --- |
+| **Ctrl+K**, **Ctrl+Shift+P**, **/** | Command palette: run any action by name |
 | **?**, **F1** | Keyboard shortcuts |
 | **Ctrl+O** | Open a plan file |
 | **Ctrl+V** | Analyze a plan on the clipboard, outside a text box |
@@ -137,7 +138,8 @@ Release Log Analytics, ZipToContext, excel lite and Scratchpad).
 
 ## Display settings and themes
 
-The gear holds the theme (System, Light, Dark, OLED, High contrast), density, text size, this screen's
+The gear holds the theme (System, Light, Dark, OLED, High contrast, Terminal, Paper, Fluent), the header (Standard
+or Compact), density, text size, this screen's
 size, the keyboard shortcuts and a reset. Choices are kept in this browser and applied before the first
 paint.
 

@@ -30,7 +30,8 @@ This is **V1** of the spec: one plan in, ranked findings out.
 ## Keyboard shortcuts
 
 `?` or `F1` (or Display settings → Keyboard shortcuts) lists them. The keys follow the standard the owner's other apps share
-(`apps/web/src/lib/hotkeys.ts`, the same file as md-notebook's): `Ctrl+O` opens a plan file, `Ctrl+V` on the page
+(`apps/web/src/lib/hotkeys.ts`, the same file as md-notebook's): `Ctrl+K`, `Ctrl+Shift+P` or `/` opens the command
+palette, which runs any action by name, `Ctrl+O` opens a plan file, `Ctrl+V` on the page
 analyzes a plan on the clipboard, `j` and `k` step through the findings, `Ctrl+C` copies and `Ctrl+S` downloads the
 findings as Markdown with the Export menu's choices, and `Esc` closes the operator details. Each button names its key
 in its tooltip.
@@ -39,14 +40,24 @@ in its tooltip.
 
 The header's gear holds what every one of the owner's apps offers, in the same order and with the same ids:
 **Theme** (System, the default, follows the device's light or dark mode; Light; Dark; OLED, true black for AMOLED
-screens; High contrast, 7:1 or better), **Density** (Compact, Normal, Cozy), **Text size** (75% to 130%), **Button
+screens; High contrast, 7:1 or better; then md-notebook's Terminal, Paper and Fluent), **Header** (Standard or
+Compact), **Density** (Compact, Normal, Cozy), **Text size** (75% to 130%), **Button
 size** (Auto, Medium, Small), **This screen** (the window's size in CSS pixels), **Keyboard shortcuts** and **Reset
-display settings**. Choices are kept in this browser (`epa:theme`, `epa:density`, `epa:text-size`, `epa:button-size`)
+display settings**. Choices are kept in this browser (`epa:theme`, `epa:header`, `epa:density`, `epa:text-size`, `epa:button-size`)
 and applied before first paint by `public/boot.js`, a file because the Content-Security-Policy blocks inline scripts.
 The themes' colours and the fonts (Segoe UI Variable, Cascadia Code) come from `apps/web/src/palette.css`, identical
 in all seven repos. The plan tree's labels keep their size, since Zoom enlarges them.
 
 ## Run it
+
+On a new Windows PC, one script installs what is missing (Git and Node.js, with `winget`) and the npm packages:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
+```
+
+Add `-CheckOnly` to see what is missing without installing, `-Browser -Check` to download the test browser and run CI's
+checks, or `-Run` to start the app. It is a web app, so there is no installer. By hand:
 
 ```bash
 npm ci
