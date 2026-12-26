@@ -3,7 +3,7 @@
  * menus, Display settings, the command palette, Keyboard shortcuts, the changelog footer and the skip
  * link. This file and shell.css are identical in Execution-plan-analyzer (apps/web/src/shell) and
  * blob-timeline (packages/ui/src/shell): change both copies together. What differs between the apps
- * (name, links, changelog, storage keys) comes from app.ts beside it.
+ * (name, links, changelog, storage keys, extra settings) comes from app.ts beside it.
  *
  * Nothing here writes a style attribute into HTML: positions are set through the DOM, which a strict
  * style-src 'self' allows.
@@ -12,6 +12,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { createPortal } from "react-dom";
 import {
   APP,
+  APP_SETTINGS,
   BUTTON_SIZES,
   DEFAULTS,
   DENSITIES,
@@ -178,13 +179,23 @@ function GearIcon() {
 const TEXT_ITEMS = TEXT_SIZES.map((id) => ({ id, label: `${id}%`, tip: `Text at ${id}%` }));
 
 /** A setting's choices, for the menu's rows and the palette's commands. */
-const SETTINGS = [
-  { key: "theme", label: "Theme", items: THEMES },
+export interface Setting {
+  key: keyof Display;
+  label: string;
+  items: readonly { id: string; label: string; tip: string }[];
+  /** The choices go under the label, for a setting with many. */
+  stacked?: boolean;
+}
+
+/** The settings every app has, then the app's own from app.ts. */
+const SETTINGS: readonly Setting[] = [
+  { key: "theme", label: "Theme", items: THEMES, stacked: true },
   { key: "header", label: "Header", items: HEADERS },
   { key: "density", label: "Density", items: DENSITIES },
   { key: "text", label: "Text size", items: TEXT_ITEMS },
   { key: "buttons", label: "Button size", items: BUTTON_SIZES },
-] as const;
+  ...APP_SETTINGS,
+];
 
 const displayWith = (key: keyof Display, value: string): Display => ({ ...currentDisplay(), [key]: value }) as Display;
 
@@ -258,7 +269,7 @@ function InstallApp() {
  */
 export function DisplaySettings({ onShortcuts, install = true }: { onShortcuts: () => void; install?: boolean }) {
   return (
-    <Dropdown label={<GearIcon />} name="Display settings" tip="Display settings: theme, header, density, text size, button size, this screen and the keyboard shortcuts" className="display-menu">
+    <Dropdown label={<GearIcon />} name="Display settings" tip={`Display settings: ${SETTINGS.map((s) => s.label.toLowerCase()).join(", ")}, this screen and the keyboard shortcuts`} className="display-menu">
       {(close) => <DisplayRows close={close} onShortcuts={onShortcuts} install={install} />}
     </Dropdown>
   );
@@ -274,7 +285,7 @@ function DisplayRows({ close, onShortcuts, install }: { close: () => void; onSho
   return (
     <>
       {SETTINGS.map((s) => (
-        <div key={s.key} className={`menu-row${s.key === "theme" ? " stacked" : ""}`} role="group" aria-label={s.label}>
+        <div key={s.key} className={`menu-row${s.stacked ? " stacked" : ""}`} role="group" aria-label={s.label}>
           <span>{s.label}</span>
           <span className="view-group">
             {s.items.map((i) => (
@@ -296,7 +307,7 @@ function DisplayRows({ close, onShortcuts, install }: { close: () => void; onSho
         Keyboard shortcuts… <kbd>{allKeysLabel(STANDARD.help.keys)}</kbd>
       </button>
       <hr />
-      <button type="button" className="btn" title="Theme, header, density, text size, button size and the hints back to their defaults" onClick={() => set(DEFAULTS)}>
+      <button type="button" className="btn" title="Every setting in this menu back to its default" onClick={() => set(DEFAULTS)}>
         Reset display settings
       </button>
     </>

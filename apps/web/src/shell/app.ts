@@ -1,5 +1,6 @@
 /** What the shared shell needs to know about this app: its name, links, changelog, settings and keys. */
 import updates from "../updates.txt?raw";
+import type { Setting } from "./Shell.tsx";
 
 export * from "../lib/display.ts";
 export * from "../lib/hotkeys.ts";
@@ -15,3 +16,6 @@ export const APP: { name: string; version: string; built: string; links: [label:
   links: [["GitHub", "https://github.com/ClemL/Execution-plan-analyzer"]],
   updates,
 };
+
+/** Display settings only this app has: none. blob-timeline adds its layouts here. */
+export const APP_SETTINGS: readonly Setting[] = [];
